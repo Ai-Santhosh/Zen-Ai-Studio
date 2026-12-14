@@ -1,4 +1,4 @@
-# AI Studio: plan
+# Zen-Ai-Studio: plan
 
 A game for the 2-day **LLMs with Python** workshop (IIT Bombay, offline). Working name; easy to change.
 
@@ -8,7 +8,7 @@ Learners run an **AI consultancy**. Companies bring them AI systems that are fai
 
 ## How it differs from Zen-Labs
 
-| | Zen-Labs | AI Studio |
+| | Zen-Labs | Zen-Ai-Studio |
 |---|---|---|
 | What you do | Fix Python code, line by line | Design and tune an AI system: pipeline, prompts, agents, tools |
 | What you see | A phone app changing as code runs | Test questions with right, made-up or "I don't know" answers, and why |
@@ -68,6 +68,42 @@ Each engagement takes 15 to 25 minutes in class, so it sits before the matching 
 
 ## Decisions for you
 
-- Name: "AI Studio", or something else?
+- Name: "Zen-Ai-Studio" (decided).
 - Real company names, as in Zen-Labs, with the same education disclaimer?
 - Separate site, or a second track inside Zen-Labs?
+
+## Build status (Day 1)
+
+| # | Client | Kind | What the learner chooses | Real vs simulated |
+|---|---|---|---|---|
+| 1 | Swiggy | params | Model per task (GPT-4o mini, Gemini Flash-Lite, Claude Haiku, Llama 3.2 on Ollama), temperature, top-p, chat history | Softmax, top-p, seeded sampling, token cost are real; the scores are made up |
+| 2 | Flipkart | extract | Prompt parts, few-shot examples, output mode (text / JSON mode / structured output) | JSON parsing and Pydantic-style validation are real; the model reply is simulated |
+| 3 | Myntra | search | Embedding model (TF-IDF, MiniLM, nomic, OpenAI small/large, Gemini), cosine / dot / Euclidean, normalise, vector DB (Chroma, FAISS, Milvus, Qdrant, pgvector, Pinecone), HNSW ef_search | Similarity maths is real; embedding noise, DB speed and price are simulated |
+| 4 | ACKO | rag | Splitter, chunk size, overlap, k, prompt | Chunking and TF-IDF retrieval are real |
+| 5 | Zerodha (boss) | rag | Plus the loader: PDF (PyPDFLoader), web page text (BeautifulSoup), web page as Markdown; section titles on chunks | As ACKO; loaders transform the text for real |
+
+Model Lab: real calls to OpenAI, Gemini, Claude and Ollama with side-by-side answers, 1 or 3 runs each.
+Theming: each mission uses the client's colours, gradient and accent, and Simple Icons marks where one exists (Swiggy, Flipkart, Zerodha, HDFC Bank, Paytm, Razorpay). Myntra, ACKO and MakeMyTrip have no published mark there, so their names show as brand-coloured wordmarks.
+Extra labs (built):
+
+| # | Client | Kind | What the learner chooses |
+|---|---|---|---|
+| 11 | Moneycontrol | web | Search (memory, any site, trusted sites), freshness (filter or newest first), fetch (raw HTML, readability, headless browser, browser only when empty), top k, citations |
+| 12 | Meesho | sql | Database (SQLite, PostgreSQL, MySQL), dialect in prompt, schema shown (none, names, full, comments, samples), retry on error, read-only user, SELECT-only check. Answers are computed from a real 90-order dataset. |
+
+Day 2 (built):
+
+| # | Client | Kind | What the learner chooses | The setup that ships |
+|---|---|---|---|---|
+| 6 | HDFC Bank | hybrid | Vector, BM25 or hybrid (weighted or RRF), reranker, candidates, top k, follow-up memory, multi-query | Hybrid + cross-encoder + k 2 + rewrite follow-ups |
+| 7 | MakeMyTrip | agent | Which of 13 tools, description quality, step limit, timeout, retry on error, human confirmation | The 8 needed tools, clear descriptions, 5 s timeout, retry, confirm payments |
+| 8 | Razorpay | graph | Single agent, pipeline or supervisor; which agents; human approval rule; shared state; recursion limit | Supervisor, 4 specialists, typed state, approval above ₹10,000, limit 8 or more |
+| 9 | Paytm | guard | MCP servers (least access), input guard, tool output as data, PII redaction, tracing, LLM judge | Payments read + masked KYC, classifier, fenced tool output, traced, judge 10% |
+| 10 | Tata 1mg | deploy | Model, Streamlit / Gradio / FastAPI, replicas, cache, streaming, rate limit; 24-hour launch-day traffic | GPT-4o mini, FastAPI x3, semantic cache 0.95, streaming, rate limit |
+
+BM25, fusion, recall, the agent loop, graph routing, keyword guards, PII redaction and launch-day queueing are computed; model replies, vector similarities, API timings and prices are simulated and say so on screen.
+
+App name: Zen-Ai-Studio. Mentor: Nehlath Harmain. Board theme: light cream with GUVI green to HCL blue, HCL GUVI logo (assets/hcl-guvi.png, copied from Zen-Labs).
+
+Next: polish and hosting.
+Tests: `node tests/engine.test.mjs` and `node tests/kinds.test.mjs`.

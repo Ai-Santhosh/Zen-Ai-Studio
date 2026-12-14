@@ -23,14 +23,17 @@ For cashless treatment at a network hospital, inform ACKO at least 48 hours befo
 
   root.STUDIO = root.STUDIO || {};
   root.STUDIO.missions = root.STUDIO.missions || {};
-  root.STUDIO.missions.rag = {
-    id: 'rag', day: 1, number: 4, company: 'ACKO', colour: '#5b2be0',
+  root.STUDIO.missions.acko = {
+    id: 'acko', kind: 'rag', day: 1, number: 4, company: 'ACKO', colour: '#5b2be0',
     title: 'Stop the claims bot making things up',
     skill: 'RAG foundations: chunking, retrieval and grounding',
     file: 'acko_platinum_policy.pdf',
     fee: 200000, runCost: 4000, adviceCost: 15000,
     rupeesPerMillionTokens: 13,   // about the input price of a small API model
-    sla: { correct: 8, madeUp: 0, tokens: 300 },
+    sla: { correct: 8, madeUp: 0, tokens: 300 }, lean: { tokens: 200 },
+    shipped: 'Shipped. The claims bot is back live.',
+    caseName: 'Customer', botName: 'Claims bot',
+    app: { title: 'Claims help', sub: 'Usually replies instantly', hello: 'Hi! I can answer questions about your Platinum Health policy.', source: 'Platinum Health policy wording' },
     from: { name: 'Meera Iyer', role: 'Head of Claims, ACKO' },
     email: [
       'Our claims chatbot told a customer that cataract surgery is covered from day one. It is not: there is a 24-month waiting period. The claim was rejected and the complaint is now with the insurance ombudsman.',

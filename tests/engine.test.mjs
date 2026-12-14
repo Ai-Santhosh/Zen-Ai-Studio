@@ -1,6 +1,6 @@
 // Checks the RAG mission: chunking, search and the learning curve. Run: node tests/engine.test.mjs
-import '../js/engine.js'; import '../js/mission-rag.js';
-const { engine, missions } = globalThis.STUDIO, m = missions.rag;
+import '../js/engine.js'; import '../js/missions/acko.js';
+const { engine, missions } = globalThis.STUDIO, m = missions.acko;
 let n = 0, bad = 0;
 const check = (name, ok, info = '') => { n++; if (!ok) { bad++; console.log('FAIL', name, info); } };
 const ev = c => engine.evaluate(m, { ...m.start, ...c });

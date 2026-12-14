@@ -68,8 +68,17 @@
     .map(([s, e], i) => ({ id: i + 1, start: s, end: e, text: text.slice(s, e) }));
 
   /* ---------- search ---------- */
+  // The section a chunk starts in, such as "Zerodha Support > 3. Payouts".
+  function headings(doc, chunks) {
+    const title = doc.split('\n')[0], heads = [...doc.matchAll(/^\d+\.\s.+$/gm)].map(h => [h.index, h[0]]);
+    return chunks.map(c => {
+      const h = heads.filter(([at]) => at <= c.start).pop() || heads.find(([at]) => at < c.end);
+      return { ...c, head: `${title} > ${h ? h[1] : ''}` };
+    });
+  }
+
   function index(chunks) {
-    const docs = chunks.map(c => words(c.text)), df = new Map();
+    const docs = chunks.map(c => words((c.head ? c.head + ' ' : '') + c.text)), df = new Map();
     docs.forEach(d => new Set(d).forEach(w => df.set(w, (df.get(w) || 0) + 1)));
     const idf = w => Math.log((1 + docs.length) / (1 + (df.get(w) || 0))) + 1;
     const vec = list => { const v = new Map(); list.forEach(w => v.set(w, (v.get(w) || 0) + 1)); for (const [w, n] of v) v.set(w, n * idf(w)); return v; };
@@ -89,17 +98,21 @@
 
   /* ---------- the model, and the test ---------- */
   const tokens = text => Math.ceil(text.length / 4);
-  const spanOf = (doc, fact) => { const s = doc.indexOf(fact); if (s < 0) throw new Error(`fact not in the document: ${fact}`); return [s, s + fact.length]; };
+  // A fact the loader mangled (page footer, lost line) is not in the text at all: it can never be found.
+  const spanOf = (doc, fact) => { const s = doc.indexOf(fact); return s < 0 ? [-1, -1] : [s, s + fact.length]; };
 
   function evaluate(mission, cfg) {
-    const doc = mission.doc, chunks = chunk(doc, cfg.splitter, cfg.size, cfg.overlap), ix = index(chunks);
+    const doc = mission.doc, raw = chunk(doc, cfg.splitter, cfg.size, cfg.overlap);
+    const chunks = cfg.headers ? headings(doc, raw) : raw, ix = index(chunks);
+    const chunkTokens = c => tokens(c.text) + (c.head ? tokens(c.head) + 1 : 0);
     const prompt = mission.prompts[cfg.prompt];
     const results = mission.questions.map(q => {
       const hits = prompt.context ? ix.search(q.ask, cfg.k) : [];
       const spans = q.facts.map(f => spanOf(doc, f));
       // A fact reaches the model only when one retrieved chunk holds the whole sentence.
-      const found = spans.map(([s, e]) => hits.some(h => h.chunk.start <= s && h.chunk.end >= e));
-      const cut = spans.map(([s, e]) => !chunks.some(c => c.start <= s && c.end >= e));
+      const found = spans.map(([s, e]) => s >= 0 && hits.some(h => h.chunk.start <= s && h.chunk.end >= e));
+      const cut = spans.map(([s, e]) => s >= 0 && !chunks.some(c => c.start <= s && c.end >= e));
+      const lost = spans.map(([s]) => s < 0);
       const all = found.length > 0 && found.every(Boolean);
       let kind, answer;
       if (!q.facts.length) {   // not in the policy at all
@@ -107,8 +120,8 @@
       } else if (all) { kind = 'pass'; answer = q.answer; }
       else if (prompt.refuse) { kind = 'miss'; answer = mission.refusal; }
       else { kind = 'made-up'; answer = q.wrong; }
-      const context = hits.reduce((n, h) => n + tokens(h.chunk.text), 0);
-      return { q, hits, found, cut, kind, answer, tokens: tokens(prompt.text) + tokens(q.ask) + context, context };
+      const context = hits.reduce((n, h) => n + chunkTokens(h.chunk), 0);
+      return { q, hits, found, cut, lost, kind, answer, tokens: tokens(prompt.text) + tokens(q.ask) + context, context };
     });
     const facts = results.flatMap(r => r.found), inScope = results.filter(r => r.q.facts.length);
     const avg = results.reduce((n, r) => n + r.tokens, 0) / results.length;
@@ -136,6 +149,7 @@
       ``,
       `docs = PyPDFLoader("${mission.file}").load()`,
       `chunks = ${split}.split_documents(docs)`,
+      ...(cfg.headers ? [`for c in chunks:  # put the section title in front, so search can find it`, `    c.page_content = f"{c.metadata['section']}\n{c.page_content}"`] : []),
       `store = Chroma.from_documents(chunks, OpenAIEmbeddings(model="text-embedding-3-small"))`,
       `retriever = store.as_retriever(search_kwargs={"k": ${cfg.k}})`,
       ``,
@@ -154,5 +168,5 @@
     return lines.join('\n');
   }
 
-  root.STUDIO = Object.assign(root.STUDIO || {}, { engine: { words, chunk, index, evaluate, python, tokens } });
+  root.STUDIO = Object.assign(root.STUDIO || {}, { engine: { words, chunk, headings, index, evaluate, python, tokens } });
 })(typeof window !== 'undefined' ? window : globalThis);
