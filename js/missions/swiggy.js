@@ -9,7 +9,7 @@
     title: 'Support replies that change every time',
     skill: 'LLM basics: models, temperature, top-p, context windows and cost',
     fee: 150000, runCost: 3000, adviceCost: 12000, leanBonus: 20000,
-    from: { name: 'Arjun Rao', role: 'Head of Customer Support, Swiggy' },
+    from: { name: 'Arjun', role: 'Head of Customer Support, Swiggy' },
     email: [
       'Two customers with the same late order asked our support bot for help. One got a ₹150 refund, the other got nothing. Both posted screenshots, and the thread went viral.',
       'Refund decisions must be the same every time for the same case. But our apology notes must not all read the same, and they must never sound rude or careless.',

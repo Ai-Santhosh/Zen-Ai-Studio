@@ -9,7 +9,7 @@
     title: 'Answers that miss the exact clause',
     skill: 'Advanced RAG: hybrid BM25 + vector search, reranking, query rewriting, chat memory',
     fee: 300000, runCost: 5000, adviceCost: 20000, leanBonus: 30000,
-    from: { name: 'Kavita Raghavan', role: 'Head, Digital Banking Assistant, HDFC Bank' },
+    from: { name: 'Kavita', role: 'Head, Digital Banking Assistant, HDFC Bank' },
     email: [
       'Our assistant uses vector search over the Savings and Deposit Terms. It understands plain questions, but when a customer types "Form 15H" or "clause 8.2" it brings back the wrong clause, and it forgets what the customer asked one message ago.',
       'Mix keyword (BM25) and vector search, rerank what you find, and make follow-up questions work. Do it without pasting half the rulebook into every prompt.',

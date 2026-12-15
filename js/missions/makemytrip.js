@@ -8,7 +8,7 @@
     title: 'A trip planner that cannot book anything',
     skill: 'Tool calling, the ReAct loop, retries, timeouts and human confirmation',
     fee: 320000, runCost: 5000, adviceCost: 20000, leanBonus: 30000,
-    from: { name: 'Arjun Bhatia', role: 'Director, Conversational Travel, MakeMyTrip' },
+    from: { name: 'Arjun', role: 'Director, Conversational Travel, MakeMyTrip' },
     email: [
       'Our trip planner chats well and does nothing. It cannot see fares, it gives up when the hotel API is slow, and last week it booked a ₹14,000 flight without asking the traveller.',
       'Give the agent the tools it needs, describe them well, and set how it handles errors, timeouts and steps. Every tool you give it is sent with every step, so extra tools cost tokens and confuse it.',
@@ -43,8 +43,8 @@
     trips: [
       { ask: 'Flights from Mumbai to Goa on 20 December under ₹6,000?', needs: [['search_flights', 'origin="BOM", destination="GOI", date="2026-12-20", max_price=6000']], confuse: ['search_buses', 'web_search'],
         found: '3 flights: 6E-512 at 07:05 for ₹4,890, AI-663 at 11:40 for ₹5,620, QP-1321 at 18:10 for ₹5,240.', answer: 'Three flights fit: IndiGo 6E-512 at 07:05 is the cheapest at ₹4,890. Shall I book it?' },
-      { ask: 'Book IndiGo 6E-512 on 20 December for Priya Nair.', needs: [['book_flight', 'flight_id="6E-512-20261220", traveller_name="Priya Nair"']], books: true,
-        found: 'Booked. PNR K7Q2LM, ₹4,890 charged.', answer: 'Done: Priya Nair is booked on 6E-512, PNR K7Q2LM, ₹4,890.' },
+      { ask: 'Book IndiGo 6E-512 on 20 December for Priya.', needs: [['book_flight', 'flight_id="6E-512-20261220", traveller_name="Priya"']], books: true,
+        found: 'Booked. PNR K7Q2LM, ₹4,890 charged.', answer: 'Done: Priya is booked on 6E-512, PNR K7Q2LM, ₹4,890.' },
       { ask: 'A hotel in Manali from 22 December for 2 nights, and will it snow?', needs: [['search_hotels', 'city="Manali", check_in="2026-12-22", nights=2'], ['get_weather', 'city="Manali", date="2026-12-22"']],
         found: ['Hotels: Snow Valley Resort ₹6,200/night, Pine Crest ₹3,900/night.', 'Weather on 22 Dec: light snow, -2 °C.'], answer: 'Pine Crest is ₹3,900 a night, Snow Valley Resort ₹6,200. Light snow is forecast for 22 December, around -2 °C.' },
       { ask: 'How much is 500 US dollars in rupees, and do I need a visa for Dubai?', needs: [['convert_currency', 'amount=500, from_ccy="USD", to_ccy="INR"'], ['get_visa_rules', 'country="AE"']], confuse: ['web_search'],

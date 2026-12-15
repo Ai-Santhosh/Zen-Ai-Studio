@@ -10,7 +10,7 @@
     title: 'Invoices the warehouse system cannot read',
     skill: 'Prompting, few-shot examples and structured output with Pydantic',
     fee: 180000, runCost: 3500, adviceCost: 14000, leanBonus: 20000,
-    from: { name: 'Kavya Menon', role: 'Seller Operations Lead, Flipkart' },
+    from: { name: 'Kavya', role: 'Seller Operations Lead, Flipkart' },
     email: [
       'Sellers upload their invoices as text, in every format you can imagine. An LLM turns each one into JSON for the warehouse system, which checks it with a Pydantic model.',
       'Last night the JSON broke the import 3,000 times. Worse, some invoices went through with a GST number the seller never wrote. The model made it up, and our tax filing used it.',

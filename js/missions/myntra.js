@@ -52,7 +52,7 @@
     title: 'Search that cannot find "kurta for a wedding"',
     skill: 'Embeddings, similarity metrics, vector databases and HNSW',
     fee: 220000, runCost: 4000, adviceCost: 15000, leanBonus: 25000,
-    from: { name: 'Nisha Kapoor', role: 'Director, Search and Discovery, Myntra' },
+    from: { name: 'Nisha', role: 'Director, Search and Discovery, Myntra' },
     email: [
       'Our search matches words, not meaning. "Something warm for a Manali trip" finds nothing, because no product says "Manali". Shoppers leave.',
       'Build semantic search: choose the embedding model, the similarity, and the vector database for our 2 million products.',

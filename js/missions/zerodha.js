@@ -62,7 +62,7 @@ This decides who receives your shares and money if something happens to you. You
     shipped: 'Shipped. Support tickets fall by a third.',
     caseName: 'Investor', botName: 'Support bot',
     app: { title: 'Support', sub: 'Answers from the help centre', hello: 'Hi! Ask me anything about your Zerodha account.', source: 'Zerodha help centre' },
-    from: { name: 'Arjun Rao', role: 'Head of Customer Support, Zerodha' },
+    from: { name: 'Arjun', role: 'Head of Customer Support, Zerodha' },
     email: [
       'We want a support bot over our help centre. The help centre exists as a PDF export and as a web page, and you choose how to load it.',
       'Our last attempt told an investor that closing an account takes 30 days. The answer was in the "Account closure" section, but the words "account closure" appear only in its title, so search never found it.',

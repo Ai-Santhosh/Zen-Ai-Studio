@@ -8,7 +8,7 @@
     title: 'Refund disputes handled by one tired bot',
     skill: 'Multi-agent systems with LangGraph: supervisor, workers, shared state, human approval',
     fee: 340000, runCost: 5000, adviceCost: 20000, leanBonus: 30000,
-    from: { name: 'Meera Pillai', role: 'Head of Merchant Disputes, Razorpay' },
+    from: { name: 'Meera', role: 'Head of Merchant Disputes, Razorpay' },
     email: [
       'One agent handles all our merchants\' refund requests and bank chargebacks. It refunded a chargeback the merchant could have won, paid a serial refund fraudster, and moved ₹42,000 with no human looking.',
       'Design the graph: which agents, how work is routed between them, what state they share, and when a human must approve. Our ops team can review at most 3 of these 8 cases.',

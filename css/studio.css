@@ -99,7 +99,7 @@ body[data-brand]:not([data-brand='']) #top { background: var(--co-strong); }
 .purse { margin-top: 10px; font-size: .82rem; color: var(--soft); } .purse b { font-family: var(--mono); color: var(--gold); }
 .advice p { font-size: .85rem; margin-bottom: 8px; padding-left: 10px; border-left: 3px solid var(--gold); } .advice p.soft { border: 0; padding: 0; }
 
-.bench { display: grid; gap: 16px; min-width: 0; }
+.bench { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .pipe, .runbar, .score, .results, .side, .py { padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 .bench-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 14px; } .bench-head h2 { font-size: 1.1rem; } .bench-head p { font-size: .88rem; color: var(--soft); }
 .stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
@@ -117,7 +117,7 @@ input[type=range] { width: 100%; accent-color: var(--co-strong); }
 .check { display: flex !important; grid-template-columns: none; align-items: flex-start; gap: 8px; font-weight: 400 !important; font-size: .86rem; }
 .check input { margin-top: 4px; accent-color: var(--co-strong); }
 .prompts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.prompts label { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; }
+.prompts label { display: grid; align-content: start; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; }
 .prompts label:has(input:checked) { border-color: var(--co-strong); box-shadow: 0 0 0 2px var(--co-tint); }
 .prompts input { justify-self: start; width: 16px; height: 16px; margin: 0; accent-color: var(--co-strong); }
 .prompts code { font-size: .74rem; white-space: pre-wrap; color: var(--soft); }
@@ -235,7 +235,7 @@ dialog::backdrop { background: rgba(10, 30, 28, .55); }
   .mission { grid-template-columns: minmax(0, 1fr) 340px; } .brief { grid-column: 1 / -1; position: static; max-height: none; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 }
 @media (max-width: 960px) {
-  .mission { grid-template-columns: 1fr; } .device-col { position: static; order: -1; }
+  .mission { grid-template-columns: minmax(0, 1fr); } .device-col { position: static; order: -1; }
   .prompts { grid-template-columns: 1fr; } .row-body { padding-left: 4px; } .verdict { flex-basis: 120px; }
   .engs, .loop { grid-template-columns: repeat(2, 1fr); }
 }
@@ -377,12 +377,13 @@ table.ranks { width: 100%; margin-top: 12px; border-collapse: collapse; font-siz
 .ranks th, .ranks td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; } .ranks th { font-size: .74rem; color: var(--soft); font-weight: 600; }
 .ranks td:not(:first-child), .ranks th:not(:first-child) { text-align: center; font-family: var(--mono); font-size: .78rem; }
 .ranks tr.gold td { background: var(--good-bg); } .ranks tr.gold td:first-child { box-shadow: inset 3px 0 var(--good); } .ranks tr.sent td:last-child { color: var(--co-strong); font-weight: 600; }
-ol.trace, ol.spans { display: grid; gap: 8px; margin-top: 12px; }
+ol.trace, ol.spans { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
 .trace li { position: relative; display: grid; gap: 3px; padding: 10px 12px 10px 42px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: .84rem; }
 .trace .n { position: absolute; left: 10px; top: 10px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--co-tint); color: var(--co-strong); font: 600 .72rem var(--mono); }
 .trace li.fail { border-color: #f1c4bf; background: #fffafa; } .trace li.fail .n { background: var(--bad-bg); color: var(--bad); }
 .trace li.human { border-color: #e8d3a1; background: #fffcf3; } .trace li.final { border-style: dashed; }
 .trace code { font-size: .76rem; overflow-wrap: anywhere; } .trace b { display: inline-block; min-width: 92px; font-size: .74rem; color: var(--soft); }
+.spans li > span { min-width: 0; overflow-wrap: anywhere; }
 .spans li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-left: 3px solid var(--co); border-radius: 0 8px 8px 0; background: #fff; font: .78rem var(--mono); }
 .spans li.flag { border-left-color: var(--bad); background: var(--bad-bg); color: var(--bad); } .spans em { font-style: normal; color: var(--soft); white-space: nowrap; }
 svg.graph { width: 100%; height: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
@@ -413,3 +414,9 @@ body[data-brand=razorpay] .client svg { color: #3395ff; } body[data-brand=paytm]
   .intro .by { flex-wrap: wrap; gap: 6px 12px; } .intro .by span { flex-basis: 100%; }
 }
 @media (max-width: 480px) { .loop { grid-template-columns: 1fr; } }
+/* the firm's rank and money sit on white, so they can be read on every company's colour */
+body[data-brand]:not([data-brand='']) .firm { padding: 5px 14px; border-radius: 8px; background: #fff; } body[data-brand]:not([data-brand='']) .firm span { color: #4a5568; } body[data-brand]:not([data-brand='']) .firm b { color: #7a5200; }
+/* MakeMyTrip's red "my" is lost on blue: on the app bar the word sits on white, like the name above the page */
+body[data-brand=makemytrip] .app-bar .word { padding: 2px 8px; border-radius: 6px; background: #fff; color: #000; }
+@media (max-width: 560px) { body[data-brand]:not([data-brand='']) .firm { padding: 3px 8px; } body[data-brand]:not([data-brand='']) .firm b { font-size: .82rem; } body[data-brand]:not([data-brand='']) #top { gap: 8px; padding: 0 10px; } body[data-brand]:not([data-brand='']) #top .back { font-size: .86rem; } }
+@media (max-width: 374px) { #top .client { gap: 4px; padding: 4px 6px; font-size: .78rem; } }

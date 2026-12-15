@@ -11,7 +11,7 @@
     title: 'Answer from today\'s news, not last year\'s',
     skill: 'Web RAG: search, fetch, clean, freshness and citations',
     fee: 200000, runCost: 4000, adviceCost: 15000, leanBonus: 25000,
-    from: { name: 'Rohan Mehta', role: 'Product Head, Markets App, Moneycontrol' },
+    from: { name: 'Rohan', role: 'Product Head, Markets App, Moneycontrol' },
     email: [
       'Our "Ask Markets" assistant told readers the repo rate from last year, and quoted a gold price from an anonymous forum. Markets move every hour: the model\'s memory is always out of date.',
       'Build it on live web pages. Choose how to search, how to fetch and clean each page, how fresh results must be, and how many pages to read.',

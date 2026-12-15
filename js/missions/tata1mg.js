@@ -8,7 +8,7 @@
     title: 'Capstone: ship the research assistant',
     skill: 'Capstone: model choice, FastAPI serving, caching, streaming, rate limits, launch-day load',
     fee: 500000, runCost: 6000, adviceCost: 25000, leanBonus: 50000, sharpRuns: 5,
-    from: { name: 'Dr. Nandini Iyer', role: 'Chief Product Officer, Tata 1mg' },
+    from: { name: 'Dr. Nandini', role: 'Chief Product Officer, Tata 1mg' },
     email: [
       '"Ask 1mg" answers questions about medicines from our verified drug database. It worked in the Streamlit demo. On 20 December we launch it to every app user, with a push notification at 8 pm.',
       'Choose the model, how it is served, the cache, streaming and rate limits. Then run launch day: 24 hours of real traffic, including the 8 pm spike and the bots that scrape every new feature.',

@@ -28,7 +28,7 @@
     title: 'Sellers ask questions about their own sales',
     skill: 'SQL RAG: schema in the prompt, SQL dialects, safe read-only access',
     fee: 200000, runCost: 4000, adviceCost: 15000, leanBonus: 25000,
-    from: { name: 'Sneha Kulkarni', role: 'Lead, Supplier Experience, Meesho' },
+    from: { name: 'Sneha', role: 'Lead, Supplier Experience, Meesho' },
     email: [
       'Sellers want to ask "what was my revenue last month?" in plain words. An LLM writes the SQL, we run it on the seller\'s data, and the model explains the result.',
       'Our pilot made up column names, reported revenue 100 times too high, and once ran a DELETE because a seller asked it to. Pick the database, decide what the model sees about the tables, and make it safe.',

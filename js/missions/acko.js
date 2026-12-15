@@ -34,7 +34,7 @@ For cashless treatment at a network hospital, inform ACKO at least 48 hours befo
     shipped: 'Shipped. The claims bot is back live.',
     caseName: 'Customer', botName: 'Claims bot',
     app: { title: 'Claims help', sub: 'Usually replies instantly', hello: 'Hi! I can answer questions about your Platinum Health policy.', source: 'Platinum Health policy wording' },
-    from: { name: 'Meera Iyer', role: 'Head of Claims, ACKO' },
+    from: { name: 'Meera', role: 'Head of Claims, ACKO' },
     email: [
       'Our claims chatbot told a customer that cataract surgery is covered from day one. It is not: there is a 24-month waiting period. The claim was rejected and the complaint is now with the insurance ombudsman.',
       'The bot answers from the model\'s memory, not from our policy. Make it answer from the policy wording only, and say "I don\'t know" when the policy is silent.',
