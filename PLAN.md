@@ -107,7 +107,7 @@ BM25, fusion, recall, the agent loop, graph routing, keyword guards, PII redacti
 
 App name: Zen-Ai-Studio. People in the missions have first names only, no family or caste names. Mentor: Nehlath Harmain. HCL GUVI logo: assets/hcl-guvi.png, copied from Zen-Labs.
 
-Home screen (branch regular-html): the regular HTML page. A short introduction, the four steps of an engagement, then one card for each company, six under Day 1 and six under Day 2. Light cream theme with GUVI green to HCL blue. The 3D campus version is on the master branch (commit e6c07e4). The Model Lab was removed at the owner's request (it is still in git commit 2fae20f). When css or js changes, raise the `?v=` number in index.html.
+Home screen (branch regular-html): the regular HTML page. A short introduction, the four steps of an engagement, then one card for each company, six under Day 1 and six under Day 2. Light cream theme with GUVI green to HCL blue. The 3D campus version is on the master branch (commit da6d2b3). The Model Lab was removed at the owner's request (it is still in git commit fef692d). When css or js changes, raise the `?v=` number in index.html.
 
 Next: polish and hosting.
 Tests: `node tests/engine.test.mjs` and `node tests/kinds.test.mjs`.
