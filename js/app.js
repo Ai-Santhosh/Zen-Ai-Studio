@@ -1,22 +1,20 @@
 /* Zen-Ai-Studio: the engagement board and the mission lab. Each mission kind
    (js/kinds) supplies its controls, its tests, the live phone and the Python. */
 (function () {
-  const { missions, board, ranks, kinds, ui } = STUDIO;
+  const { missions, board, ranks, kinds, ui, account } = STUDIO;
   const { $, $$, esc, rupees } = ui;
   const view = $('#view'), top = $('#top'), dialog = $('#dialog');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- the firm, saved in this browser ---------- */
+  /* ---------- the firm, saved to the student's account ---------- */
   // a file can be cut off on a busy network: if a mission or its engine did not arrive, load the page again, once
   const whole = board.every(e => missions[e.mission] && kinds[missions[e.mission].kind]);
   try { if (whole) sessionStorage.removeItem('aistudio.retry'); else if (!sessionStorage.getItem('aistudio.retry')) { sessionStorage.setItem('aistudio.retry', '1'); location.reload(); return; } } catch {}
 
-  const KEY = 'aistudio.v1';
-  let firm = { balance: 0, done: {}, work: {} };
-  try { firm = { ...firm, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+  let firm = null;   // null until someone is signed in
   // the Model Lab is gone: do not leave saved API keys behind in the browser
   try { for (const k of ['aistudio.lab', 'aistudio.lab.keys']) { localStorage.removeItem(k); sessionStorage.removeItem(k); } } catch {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(firm)); } catch {} };
+  const save = now => account.save(firm, now);
   const rank = () => ranks.filter(([min]) => firm.balance >= min).pop()[1];
   // ?unlock opens the boss missions for the teacher, only on their own computer, never on the public site
   const unlockAll = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).has('unlock');
@@ -25,7 +23,46 @@
   function header(m) {
     top.innerHTML = m
       ? `<a class="back" href="#/">← Engagements</a><span class="client" style="--co:${m.colour}">${STUDIO.logo(m.id, esc(m.company))}</span><span class="crumb">${esc(m.title)}</span><span class="firm"><span>${rank()}</span><b>${rupees(firm.balance)}</b></span>`
-      : `<a class="partner" href="#/" aria-label="HCL GUVI"><img src="assets/hcl-guvi.png" alt="HCL GUVI"></a><a class="brand" href="#/"><span class="mark" aria-hidden="true"></span><span>Zen-<em>Ai</em>-Studio</span></a><span class="crumb">Your consultancy</span><span class="firm"><span>${rank()}</span><b>${rupees(firm.balance)}</b></span>`;
+      : `<a class="partner" href="#/" aria-label="HCL GUVI"><img src="assets/hcl-guvi.png" alt="HCL GUVI"></a><a class="brand" href="#/"><span class="mark" aria-hidden="true"></span><span>Zen-<em>Ai</em>-Studio</span></a><span class="crumb">Your consultancy</span>${firm ? `<span class="firm"><span>${rank()}</span><b>${rupees(firm.balance)}</b></span>` : ''}${account.user ? `<span class="me"><b>${esc(account.user.name)}</b><button type="button" class="btn ghost small" id="out">Sign out</button></span>` : ''}`;
+    if ($('#out')) $('#out').onclick = async () => {
+      $('#out').disabled = true; $('#out').textContent = 'Saving…';
+      if (await account.signOut()) { firm = null; location.hash = '#/'; route(); }
+      else if ($('#out')) { $('#out').disabled = false; $('#out').textContent = 'Sign out'; account.onstate(false); }
+    };
+  }
+
+  /* ---------- sign up and sign in ---------- */
+  function door(tab = 'in', note = '') {
+    document.body.dataset.brand = '';
+    header();
+    const up = tab === 'up';
+    document.body.classList.add('at-door');
+    view.className = 'door';
+    const tabs = `<div class="door-tabs ${up ? 'up' : ''}"><button type="button" data-tab="in" aria-pressed="${!up}">Sign in</button><button type="button" data-tab="up" aria-pressed="${up}">Sign up</button></div>`;
+    // changing between sign in and sign up keeps the demo on the left running
+    if (!$('#demo')) view.innerHTML = `<section class="door-stage"><p class="door-name"><span class="mark" aria-hidden="true"></span>Zen-Ai-Studio</p><h1>Fix the AI that fails real customers.</h1>${STUDIO.door.html}</section><section class="door-side"><div class="door-card" id="door-card"></div></section>`;
+    $('#door-card').innerHTML = `<img class="door-logo" src="assets/hcl-guvi.png" alt="HCL GUVI"><h2>${up ? 'Start your consultancy' : 'Welcome back'}</h2><p class="door-sub">${up ? 'Twelve companies are waiting for your help.' : 'Your studio is just as you left it.'}</p>${tabs}
+        <form id="door">${up ? '<label>Your name<input name="name" autocomplete="name" maxlength="40" required minlength="2"></label>' : ''}
+          <label>Username<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" required ${up ? 'aria-describedby="user-hint"' : ''}></label>
+          ${up ? '<p class="hint" id="user-hint">3 to 24 letters, numbers, dots or dashes.</p>' : ''}
+          <label for="door-pass">Password</label><div class="door-pass"><input id="door-pass" name="password" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" required ${up ? 'minlength="8" aria-describedby="pass-hint"' : ''}><button type="button" id="door-see" aria-pressed="false">Show</button></div>
+          ${up ? '<p class="hint" id="pass-hint">8 characters or more. Use one you do not use anywhere else.</p>' : ''}
+          <p class="door-note" id="door-note" role="alert">${esc(note)}</p>
+          <button class="btn" type="submit">${up ? 'Create my account' : 'Sign in'}</button></form>
+        <p class="hint">${up ? 'Your mentor can see your name, username and progress.' : 'Forgot your password? Ask your mentor to reset it.'}</p>`;
+    if (!view.dataset.demo) { view.dataset.demo = '1'; STUDIO.door.start(); }
+    $('#door-see').onclick = () => { const i = $('#door-pass'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('#door-see').textContent = show ? 'Hide' : 'Show'; $('#door-see').setAttribute('aria-pressed', show); };
+    $$('[data-tab]').forEach(b => { b.onclick = () => { door(b.dataset.tab); $('#door input').focus(); }; });
+    $('#door').onsubmit = async ev => {
+      ev.preventDefault();
+      const f = ev.target, btn = $('button[type=submit]', f), say = t => { $('#door-note').textContent = t; };
+      const username = f.username.value.trim().toLowerCase(), password = f.password.value;
+      if (up && !/^[a-z0-9][a-z0-9._-]{2,23}$/.test(username)) return say('A username is 3 to 24 letters, numbers, dots or dashes.');
+      say(''); btn.disabled = true; btn.textContent = up ? 'Creating your account…' : 'Signing in…';
+      const r = up ? await account.signUp(f.name.value.trim(), username, password) : await account.signIn(username, password);
+      if (r.firm) { firm = r.firm; route(); view.focus({ preventScroll: true }); return; }
+      say(r.error); btn.disabled = false; btn.textContent = up ? 'Create my account' : 'Sign in';
+    };
   }
 
   /* ---------- engagement board ---------- */
@@ -140,10 +177,10 @@
       const stars = 1 + lean + sharp, bonus = lean ? m.leanBonus || 25000 : 0, pay = Math.max(0, m.fee - w.spent + bonus);
       const before = firm.done[m.id];
       if (!before) firm.balance += pay;   // a client pays once
-      firm.done[m.id] = { stars: Math.max(stars, before ? before.stars : 0), pay: before ? before.pay : pay };
+      firm.done[m.id] = before ? { ...before, stars: Math.max(stars, before.stars) } : { stars, pay, runs: w.runs, advice: w.advice, at: Date.now() };
       const code = kind.python(m, cfg);
       delete firm.work[m.id];
-      save(); header(m);
+      save(true); header(m);
       dialog.innerHTML = `<form method="dialog" class="debrief" style="--co:${m.colour}"><p class="from"><b>${esc(m.from.name)}</b>${esc(m.from.role)}</p>
         <h2>${esc(m.shipped)}</h2>
         <p class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}<span>${'★'.repeat(3 - stars)}</span></p>
@@ -162,6 +199,8 @@
   /* ---------- routes ---------- */
   function route() {
     if (dialog.open) { dialog.onclose = null; dialog.close(); }
+    if (!firm) return door('in', account.problem || '');
+    document.body.classList.remove('at-door'); delete view.dataset.demo;
     const [, page, id] = location.hash.split('/');
     const e = board.find(x => x.mission === id);
     if (page === 'm' && missions[id] && e && open(e)) mission(missions[id]); else home();
@@ -169,5 +208,9 @@
   }
   addEventListener('hashchange', () => { route(); view.focus({ preventScroll: true }); });
   STUDIO.route = route;
-  route();
+
+  // a small note while progress cannot reach the server; it keeps trying by itself
+  account.onstate = ok => { $('#sync').hidden = ok; };
+  account.onout = note => { firm = null; door('in', note); };
+  account.start().then(f => { firm = f; route(); });
 })();

@@ -420,3 +420,52 @@ body[data-brand]:not([data-brand='']) .firm { padding: 5px 14px; border-radius: 
 body[data-brand=makemytrip] .app-bar .word { padding: 2px 8px; border-radius: 6px; background: #fff; color: #000; }
 @media (max-width: 560px) { body[data-brand]:not([data-brand='']) .firm { padding: 3px 8px; } body[data-brand]:not([data-brand='']) .firm b { font-size: .82rem; } body[data-brand]:not([data-brand='']) #top { gap: 8px; padding: 0 10px; } body[data-brand]:not([data-brand='']) #top .back { font-size: .86rem; } }
 @media (max-width: 374px) { #top .client { gap: 4px; padding: 4px 6px; font-size: .78rem; } }
+
+/* ---------- sign up, sign in ---------- */
+.opening { padding: 80px 0; text-align: center; color: var(--soft); }
+.me { display: flex; align-items: center; gap: 10px; padding-left: 14px; border-left: 1px solid var(--line); } .me b { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
+#sync { position: fixed; left: 50%; bottom: 16px; z-index: 30; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); margin: 0; padding: 10px 16px; border-radius: 8px; background: var(--ink); color: #fff; font-size: .88rem; }
+#sync[hidden] { display: none; }
+.door-card { padding: 26px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.door-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 20px; padding: 4px; border-radius: 10px; background: #f1ebdd; }
+.door-tabs button { padding: 10px; border: 0; border-radius: 7px; background: none; color: var(--soft); font: 600 .95rem var(--font); cursor: pointer; } .door-tabs button[aria-pressed=true] { background: #fff; color: var(--ink); }
+.door-card form { display: grid; gap: 12px; } .door-card label, .field { display: grid; gap: 6px; font-weight: 600; font-size: .9rem; color: var(--ink); }
+.door-card input, .field input { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid #cfc5b0; border-radius: 8px; background: #fff; color: var(--ink); font: 400 1rem var(--font); }
+.door-card input:focus-visible, .door-tabs button:focus-visible, .field input:focus-visible { outline: 2px solid var(--hcl); outline-offset: 1px; }
+.hint { margin: 0; color: var(--soft); font-size: .84rem; line-height: 1.5; } .door-card form .hint { margin-top: -6px; } .door-card > .hint { margin-top: 16px; }
+.door-note { min-height: 1.3em; margin: 0; color: var(--bad); font-size: .9rem; font-weight: 600; } .door-card .btn { justify-content: center; text-align: center; }
+@media (max-width: 560px) { .me b { display: none; } .me { padding-left: 8px; } }
+
+/* the sign-in page fills the window: the demo on colour, the form on paper */
+body.at-door #top, body.at-door .credit { display: none; }
+.door { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; outline: 0; }
+.door-stage { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 34px; padding: 92px clamp(28px, 5vw, 84px) 48px; background: linear-gradient(150deg, #06753a 0%, #056a6c 46%, #004b86 100%); color: #fff; }
+.door-stage::before, .door-stage::after { content: ''; position: absolute; z-index: -1; aspect-ratio: 1; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: rgba(255, 255, 255, .07); }
+.door-stage::before { width: 78%; right: -34%; top: -18%; } .door-stage::after { width: 46%; left: -20%; bottom: -16%; }
+.door-name { position: absolute; left: clamp(28px, 5vw, 84px); top: 34px; display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.08rem; font-weight: 700; } .door-name .mark { filter: brightness(0) invert(1); }
+.door-stage h1 { max-width: 13ch; margin: 0; font-size: clamp(2.3rem, 4.5vw, 4.2rem); font-weight: 700; line-height: 1.03; letter-spacing: -.035em; text-wrap: balance; color: #fff; }
+.demo { display: grid; gap: 14px; width: min(470px, 100%); }
+.demo-phone { display: grid; align-content: start; gap: 10px; min-height: 236px; padding: 16px 18px 18px; border-radius: 20px; background: #fffdf8; color: var(--ink); box-shadow: 0 30px 60px -24px rgba(0, 20, 40, .6); }
+.demo-phone p { margin: 0; } .demo-app { padding-bottom: 10px; border-bottom: 1px solid var(--line); font-weight: 600; font-size: .9rem; }
+.demo-ask, .demo-bot { max-width: 84%; padding: 10px 14px; border-radius: 16px; font-size: 1rem; line-height: 1.42; animation: demo-in .38s cubic-bezier(.2, .9, .3, 1.2) both; }
+.demo-ask { justify-self: end; border-bottom-right-radius: 4px; background: #e6f0f9; } .demo-bot { justify-self: start; border-bottom-left-radius: 4px; background: var(--bad-bg); animation-delay: .5s; }
+.demo-stamp { justify-self: start; padding: 5px 12px; border-radius: 6px; background: var(--bad); color: #fff; font-size: .88rem; font-weight: 600; animation: demo-stamp .3s cubic-bezier(.2, .9, .3, 1.4) .95s both; }
+.demo.fixed .demo-bot { background: var(--good-bg); animation-delay: .15s; } .demo.fixed .demo-stamp { background: var(--good); animation-delay: .6s; }
+@keyframes demo-in { from { opacity: 0; transform: translateY(12px) scale(.96); } } @keyframes demo-stamp { from { opacity: 0; transform: scale(1.5) rotate(-4deg); } }
+.demo-knob { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 10px 10px 18px; border-radius: 14px; background: rgba(0, 25, 45, .42); font-weight: 600; }
+.demo-knob button { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-width: 214px; padding: 4px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .16); color: #fff; font: 600 .92rem var(--font); cursor: pointer; }
+.demo-knob button::before { content: ''; position: absolute; inset: 4px 50% 4px 4px; border-radius: 7px; background: #fff; transition: transform .32s cubic-bezier(.3, 1.3, .5, 1); } .demo.fixed .demo-knob button::before { transform: translateX(100%); }
+.demo-knob i { position: relative; padding: 8px 10px; font-style: normal; transition: color .2s; } .demo:not(.fixed) #demo-off { color: #a11c12; } .demo.fixed #demo-on { color: #0f5c39; }
+.demo-pick { display: flex; flex-wrap: wrap; gap: 6px 20px; padding-left: 4px; } .demo-pick button { padding: 6px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: rgba(255, 255, 255, .84); font: 500 .92rem var(--font); cursor: pointer; } .demo-pick button[aria-pressed=true] { border-color: #fff; color: #fff; font-weight: 600; }
+.door-stage button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.door-side { display: grid; place-items: center; padding: 40px 28px; background: var(--panel); }
+.at-door .door-card { width: min(400px, 100%); padding: 0; border: 0; background: none; } .door-logo { display: block; height: 32px; width: auto; margin-bottom: 34px; }
+.at-door .door-card h2 { margin: 0; font-size: 2.1rem; line-height: 1.12; letter-spacing: -.025em; color: var(--ink); } .door-sub { margin: 8px 0 24px; color: var(--soft); font-size: 1.04rem; }
+.at-door .door-tabs { position: relative; } .at-door .door-tabs button { position: relative; background: none; } .at-door .door-tabs::before { content: ''; position: absolute; inset: 4px 50% 4px 4px; border-radius: 7px; background: #fff; box-shadow: 0 1px 4px rgba(30, 40, 60, .16); } .at-door .door-tabs.up::before { transform: translateX(100%); }
+.at-door .door-card input { padding: 13px 14px; } .at-door .door-card .btn { min-height: 52px; border: 0; background: linear-gradient(100deg, #06753a, #056a6c 50%, #00548f); font-size: 1.04rem; }
+.door-card label[for=door-pass] { margin-bottom: -6px; } .door-pass { position: relative; } .at-door .door-card .door-pass input { padding-right: 72px; } .door-pass button { position: absolute; inset: 5px 5px 5px auto; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--hcl); font: 600 .9rem var(--font); cursor: pointer; } .door-pass button:focus-visible { outline: 2px solid var(--hcl); }
+@media (max-height: 800px) and (min-width: 861px) { .door-stage { gap: 22px; padding-top: 80px; padding-bottom: 28px; } .door-stage h1 { font-size: clamp(2.1rem, 3.7vw, 3.1rem); } .demo-phone { min-height: 214px; } .door-logo { margin-bottom: 22px; } .door-side { padding-block: 24px; } .door-sub { margin-bottom: 16px; } }
+@media (max-width: 860px) { .door { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; } .door-stage { display: contents; } .door-stage::before, .door-stage::after { display: none; }
+  .door-name { position: static; padding: 18px 20px 0; background: #06753a; color: #fff; } .door-stage h1 { max-width: none; padding: 14px 20px 22px; background: linear-gradient(180deg, #06753a, #056a6c); font-size: 1.9rem; } .door-side { order: 1; padding: 28px 20px 34px; } .door-logo { height: 26px; margin-bottom: 20px; } .at-door .door-card h2 { font-size: 1.7rem; }
+  .demo { order: 2; width: auto; padding: 26px 20px 34px; background: linear-gradient(180deg, #056a6c, #004b86); color: #fff; } .demo-knob { flex-wrap: wrap; } .demo-knob button { flex: 1 1 210px; } .demo-pick button { color: #fff; } }
+@media (prefers-reduced-motion: reduce) { .demo-ask, .demo-bot, .demo-stamp { animation: none; } .demo-knob button::before { transition: none; } }

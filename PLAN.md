@@ -54,9 +54,12 @@ Each engagement takes 15 to 25 minutes in class, so it sits before the matching 
 
 ## Classroom use
 
-- One link for the whole room; progress is saved in each browser.
+- One link for the whole room. Students sign up and sign in; progress is saved to their account (`js/account.js`, `functions/api`, `lib/store.js`), with a copy in the browser for weak Wi-Fi.
+- The mentor opens `/teacher` with the teacher key to see everyone's progress, reset passwords and download a CSV.
+- On this computer: `node dev.mjs`, then http://localhost:4180. The local teacher key is `local-teacher-key`.
+- On Cloudflare Pages: a D1 database bound as `DB`, a secret `TEACHER_KEY` (12 characters or more), and the build command `mkdir -p site && cp -R index.html teacher.html assets css js site/` with output `site`.
 - Mentor flow: concept talk, then 15 to 20 minutes of the matching engagement, then the hands-on lab with the generated code.
-- Optional later: class leaderboard by firm balance (same approach as the Zen-Labs teacher dashboard work).
+- Optional later: a class leaderboard by firm balance.
 
 ## Build plan
 
