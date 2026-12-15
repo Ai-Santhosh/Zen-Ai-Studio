@@ -18,7 +18,8 @@
   try { for (const k of ['aistudio.lab', 'aistudio.lab.keys']) { localStorage.removeItem(k); sessionStorage.removeItem(k); } } catch {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(firm)); } catch {} };
   const rank = () => ranks.filter(([min]) => firm.balance >= min).pop()[1];
-  const unlockAll = new URLSearchParams(location.search).has('unlock');
+  // ?unlock opens the boss missions for the teacher, only on their own computer, never on the public site
+  const unlockAll = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).has('unlock');
   const open = e => !!e.mission && !!missions[e.mission] && (!e.boss || unlockAll || board.filter(x => x.day === e.day && !x.boss && x.mission).every(x => firm.done[x.mission]));
 
   function header(m) {
