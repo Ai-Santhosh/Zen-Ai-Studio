@@ -171,8 +171,7 @@
         '    note = ask(**NOTE, system="Write a short, warm apology note for a Swiggy customer.", user=ticket)',
         '    return decision, note'
       ].join('\n');
-    },
-    lab: (m, cfg, pick) => ({ title: `Swiggy ticket ${pick + 1}`, system: m.system.text, user: `Customer: ${m.tickets[pick].issue}\nDecide the refund.`, temperature: cfg.decide.temperature, top_p: cfg.decide.top_p, max_tokens: 200 })
+    }
   };
 
   function why(m, cfg, x) {

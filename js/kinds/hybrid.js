@@ -153,10 +153,6 @@
         `messages = [("system", "Answer only from these clauses and name the clause.\\n\\n" + context)${cfg.memory === 'full' ? ', *history' : ''}, ("user", question)]`,
         'answer = llm.invoke(messages).content');
       return L.join('\n');
-    },
-    lab(m, cfg, pick) {
-      const x = retrieve(m, cfg, pick);
-      return { title: `HDFC Bank: ${x.q.ask}`, system: 'Answer only from these clauses and name the clause. If they do not say, say so.\n\n' + x.ctx.map(i => m.clauses[i].text).join('\n\n'), user: x.text, temperature: 0, top_p: 1, max_tokens: 200 };
     }
   };
 

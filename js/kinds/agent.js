@@ -134,10 +134,6 @@
         ...(cfg.onError === 'retry' ? ['    # ToolNode(handle_tool_errors=True) sends the error text back so the model can fix its call'] : []),
         ')', '',
         `result = agent.invoke({"messages": [("user", request)]}, config={"recursion_limit": ${cfg.steps * 2 + 1}, "configurable": {"thread_id": "trip-1"}})`].join('\n');
-    },
-    lab(m, cfg, pick) {
-      const t = m.trips[pick];
-      return { title: `MakeMyTrip: ${t.ask}`, system: `You are a trip planner. You can call these tools (reply with the tool name and JSON arguments, or a final answer):\n\n${cfg.tools.map(k => `- ${k}: ${cfg.desc === 'clear' ? `${m.tools[k].does} Args: ${m.tools[k].args}` : m.tools[k].does.split(' ').slice(0, 3).join(' ')}`).join('\n')}${cfg.confirm ? '\n\nBefore any tool that takes payment, ask the traveller to confirm.' : ''}`, user: t.ask, temperature: 0, top_p: 1, max_tokens: 250 };
     }
   };
 

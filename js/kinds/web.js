@@ -131,11 +131,6 @@
         `system = ${cfg.cite ? '"Answer only from the pages below. Cite the site and date for every fact. If the pages do not say, say so."' : '"Use these pages to answer."'}`,
         'answer = OpenAI().chat.completions.create(model="gpt-4o-mini", temperature=0,',
         '    messages=[{"role": "system", "content": system + "\\n\\n" + context}, {"role": "user", "content": question}]).choices[0].message.content'].join('\n');
-    },
-    lab(m, cfg, pick) {
-      const x = ask(m, cfg, pick);
-      const ctx = x.top.map(t => `[${t.p.site} | ${ago(t.p.age)}]\n${t.empty ? '(empty: page needs JavaScript)' : `${t.p.title}. ${t.p.fact}`}`).join('\n\n');
-      return { title: `Moneycontrol: ${x.q.ask}`, system: (cfg.cite ? 'Answer only from the pages below. Cite the site and date for every fact. If the pages do not say, say so.' : 'Use these pages to answer.') + (ctx ? `\n\n${ctx}` : ''), user: x.q.ask, temperature: 0, top_p: 1, max_tokens: 200 };
     }
   };
 

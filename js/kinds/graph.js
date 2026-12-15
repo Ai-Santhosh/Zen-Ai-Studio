@@ -163,10 +163,6 @@
       } else L.push(...(cfg.approval !== 'never' ? ['g.add_edge("agent", "human")', 'g.add_edge("human", END)'] : ['g.add_edge("agent", END)']));
       L.push('', 'app = g.compile(checkpointer=MemorySaver())', `result = app.invoke(case, config={"recursion_limit": ${cfg.limit}, "configurable": {"thread_id": case_id}})`);
       return L.join('\n');
-    },
-    lab(m, cfg, pick) {
-      const c = m.disputes[pick];
-      return { title: `Razorpay: case ${pick + 1}`, system: `You are the supervisor of a disputes team. Route the case to one of: ${cfg.workers.join(', ')}${cfg.approval !== 'never' ? ', human (approval)' : ''}, or reply. Reply with the next node and one line of reasoning.${cfg.approval === 'over' ? ` Payouts above ₹${cfg.threshold} need human approval.` : ''}`, user: c.ask, temperature: 0, top_p: 1, max_tokens: 120 };
     }
   };
 

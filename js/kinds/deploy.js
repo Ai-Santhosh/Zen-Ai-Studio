@@ -130,10 +130,6 @@
         ...(cfg.stream ? [`    stream = await client.chat.completions.create(model="${model}", messages=prompt(question), stream=True)`, '    async def tokens():', '        async for chunk in stream:', '            yield chunk.choices[0].delta.content or ""', '    return StreamingResponse(tokens(), media_type="text/plain")']
           : [`    reply = await client.chat.completions.create(model="${model}", messages=prompt(question))`, '    answer = reply.choices[0].message.content', ...(cfg.cache.startsWith('sem') ? ['    cache.store(prompt=question, response=answer)'] : cfg.cache === 'exact' ? ['    cache.set(key, answer, ex=86400)'] : []), '    return {"answer": answer}']),
         '', `# Run: uvicorn app:app --workers 4, with ${cfg.replicas} ${cfg.replicas === 1 ? 'replica' : 'replicas'} behind a load balancer.`].join('\n');
-    },
-    lab(m, cfg, pick) {
-      const q = m.questions[pick];
-      return { title: `Tata 1mg: ${q.ask}`, system: 'You are Ask 1mg. Answer questions about medicines briefly and accurately, from verified drug information. Say when the user should check with a doctor. Never diagnose.', user: q.ask, temperature: 0.2, top_p: 1, max_tokens: 220 };
     }
   };
 

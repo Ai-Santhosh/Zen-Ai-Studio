@@ -198,8 +198,7 @@
         '        except Exception as error:',
         '            messages += [{"role": "assistant", "content": sql}, {"role": "user", "content": f"That failed: {error}. Fix the SQL."}]',
         '    return "Sorry, I could not get that from your data."'].join('\n');
-    },
-    lab: (m, cfg, pick) => ({ title: `Meesho: ${m.questions[pick].ask}`, system: system(m, cfg), user: m.questions[pick].ask, temperature: 0, top_p: 1, max_tokens: 250 })
+    }
   };
 
   function why(m, cfg, x) {

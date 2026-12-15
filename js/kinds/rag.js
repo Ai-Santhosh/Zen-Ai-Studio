@@ -121,14 +121,6 @@
         <p class="lab-tag ${tag[0]}">${tag[1]}</p></div>`;
     },
 
-    // What the Model Lab sends to real models: this prompt, with the chunks this pipeline retrieves.
-    lab(m, cfg, pick) {
-      m = view(m, cfg);
-      const p = m.prompts[cfg.prompt], q = m.questions[pick];
-      const r = engine.evaluate(m, cfg).results[pick];
-      const context = r.hits.map(h => (h.chunk.head ? h.chunk.head + '\n' : '') + h.chunk.text).join('\n\n');
-      return { title: `${m.company}: ${q.ask}`, system: p.context ? p.text.replace('{context}', context) : p.text, user: q.ask, temperature: 0, top_p: 1, max_tokens: 300 };
-    }
   };
 
   function why(m, cfg, r) {

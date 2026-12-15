@@ -190,8 +190,7 @@
           '    return Invoice.model_validate_json(reply.choices[0].message.content)  # raises if invalid'
         ])
       ].join('\n');
-    },
-    lab: (m, cfg, pick) => ({ title: `Flipkart invoice ${pick + 1}`, system: prompt(m, cfg).filter(p => !p[0].startsWith('The seller')).map(p => p[2]).join('\n\n'), user: m.invoices[pick].text, temperature: 0, top_p: 1, max_tokens: 400 })
+    }
   };
 
   function why(x) {

@@ -82,7 +82,6 @@ Each engagement takes 15 to 25 minutes in class, so it sits before the matching 
 | 4 | ACKO | rag | Splitter, chunk size, overlap, k, prompt | Chunking and TF-IDF retrieval are real |
 | 5 | Zerodha (boss) | rag | Plus the loader: PDF (PyPDFLoader), web page text (BeautifulSoup), web page as Markdown; section titles on chunks | As ACKO; loaders transform the text for real |
 
-Model Lab: real calls to OpenAI, Gemini, Claude and Ollama with side-by-side answers, 1 or 3 runs each.
 Theming: each mission uses the client's colours, gradient and accent, and Simple Icons marks where one exists (Swiggy, Flipkart, Zerodha, HDFC Bank, Paytm, Razorpay). Myntra, ACKO and MakeMyTrip have no published mark there, so their names show as brand-coloured wordmarks.
 Extra labs (built):
 
@@ -103,7 +102,9 @@ Day 2 (built):
 
 BM25, fusion, recall, the agent loop, graph routing, keyword guards, PII redaction and launch-day queueing are computed; model replies, vector similarities, API timings and prices are simulated and say so on screen.
 
-App name: Zen-Ai-Studio. Mentor: Nehlath Harmain. Board theme: light cream with GUVI green to HCL blue, HCL GUVI logo (assets/hcl-guvi.png, copied from Zen-Labs).
+App name: Zen-Ai-Studio. Mentor: Nehlath Harmain. HCL GUVI logo: assets/hcl-guvi.png, copied from Zen-Labs.
+
+Home screen: a 3D campus laid out as a roadmap. One road climbs from the bottom left to the top right: Day 1 along the front (stops 1 to 5), Day 2 back through the middle (6 to 10), then the extra labs (11 and 12) and the learner's own firm. Shipped stretches of road turn gold and the learner's car drives to the chosen stop. The roadmap bar at the bottom shows the same 12 stops; the old job panel was removed at the owner's request, so the Enter button on the campus (or the E key) opens the chosen office, and a locked office says what to ship first. The home screen opens in Walk view: first person at eye level, starting outside the grand stone arch named Zen-AI-Studio Campus (W A S D or arrows, drag to look, click the ground or an office to walk there, E to enter; a thumb stick on touch screens). The Walk / Map switch (or M) goes to the view from above, and the choice is remembered in the browser as aistudio.view. Walls, offices, trees and the pond block the walker, and traffic stops for them. Files: js/campus3d.js (scene, road, camera, interactions), js/campus3d-buildings.js (the 12 branded offices), js/campus3d-detail.js (leafy trees, grass, shrubs, rocks, lamps and vehicles, all generated in code), js/campus3d-look.js (sky light and surface materials, all drawn in code), vendor/three.module.min.js (0.170.0, MIT licence, about 170 KB compressed, works offline). js/campus.js draws a flat map only if 3D cannot run. The campus is finely modelled (about 10 lakh triangles on screen); only trees near the walker get every leaf, and a computer that falls below about 30 frames a second switches by itself to fewer pixels, no grass and thinner trees. Computers set to reduce motion start paused, with a Play button. The Model Lab was removed at the owner's request (it is still in git commit 2fae20f). When css or js changes, raise the `?v=` number in index.html, js/app.js, js/campus3d.js and js/campus3d-detail.js.
 
 Next: polish and hosting.
 Tests: `node tests/engine.test.mjs` and `node tests/kinds.test.mjs`.

@@ -162,8 +162,7 @@
         pinecone: ['from pinecone import Pinecone', 'index = Pinecone().Index("products")  # hosted in Pinecone\'s cloud', 'index.upsert(vectors)', 'hits = index.query(vector=embed([query])[0], top_k=4, filter={"gender": gender})']
       }[cfg.db];
       return [...emb, '', ...(cfg.model === 'keywords' ? ['# Keyword search: no vector database needed', 'scores = embed([query]) @ embed(texts).T'] : db)].join('\n');
-    },
-    lab: (m, cfg, pick) => ({ title: `Myntra search ${pick + 1}`, system: 'You help Myntra\'s search. Rewrite the shopper\'s words into the product attributes they mean: category, occasion, season, gender. Reply in one short line.', user: m.queries[pick].text, temperature: 0, top_p: 1, max_tokens: 80 })
+    }
   };
 
   function why(m, cfg, x) {
