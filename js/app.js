@@ -16,14 +16,16 @@
   try { for (const k of ['aistudio.lab', 'aistudio.lab.keys']) { localStorage.removeItem(k); sessionStorage.removeItem(k); } } catch {}
   const save = now => account.save(firm, now);
   const rank = () => ranks.filter(([min]) => firm.balance >= min).pop()[1];
-  // ?unlock opens the boss missions for the teacher, only on their own computer, never on the public site
-  const unlockAll = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).has('unlock');
-  const open = e => !!e.mission && !!missions[e.mission] && (!e.boss || unlockAll || board.filter(x => x.day === e.day && !x.boss && x.mission).every(x => firm.done[x.mission]));
+  // ?unlock opens every company, only on the teacher's own computer, never on the public site
+  if (['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).has('unlock')) account.unlock = true;
+  // what a company is waiting for, or '' when it is open (js/gates.js)
+  const waits = id => STUDIO.gates.waits(id, firm, account.unlock ? { level: 2 } : account.pass, account.now());
+  const when = t => new Date(t).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long' });
 
   function header(m) {
     top.innerHTML = m
       ? `<a class="back" href="#/">← Engagements</a><span class="client" style="--co:${m.colour}">${STUDIO.logo(m.id, esc(m.company))}</span><span class="crumb">${esc(m.title)}</span><span class="firm"><span>${rank()}</span><b>${rupees(firm.balance)}</b></span>`
-      : `<a class="partner" href="#/" aria-label="HCL GUVI"><img src="assets/hcl-guvi.png" alt="HCL GUVI"></a><a class="brand" href="#/"><span class="mark" aria-hidden="true"></span><span>Zen-<em>Ai</em>-Studio</span></a><span class="crumb">Your consultancy</span>${firm ? `<span class="firm"><span>${rank()}</span><b>${rupees(firm.balance)}</b></span>` : ''}${account.user ? `<span class="me"><b>${esc(account.user.name)}</b><button type="button" class="btn ghost small" id="out">Sign out</button></span>` : ''}`;
+      : `<a class="partner" href="#/" aria-label="HCL GUVI"><img src="assets/hcl-guvi.png" alt="HCL GUVI"></a><a class="brand" href="#/"><span class="mark" aria-hidden="true"></span><span>Zen-<em>Ai</em>-Studio</span></a><span class="crumb">Your consultancy</span>${firm ? `<span class="firm"><span>${rank()}</span><b>${rupees(firm.balance)}</b></span>` : ''}${account.user ? `<span class="me"><b>${esc(account.user.name)}</b><button type="button" class="btn ghost small" id="out">Sign out</button></span>` : account.mentor ? '<span class="me"><b>Mentor view</b><a class="btn ghost small" href="teacher">Class progress</a></span>' : ''}`;
     if ($('#out')) $('#out').onclick = async () => {
       $('#out').disabled = true; $('#out').textContent = 'Saving…';
       if (await account.signOut()) { firm = null; location.hash = '#/'; route(); }
@@ -39,16 +41,18 @@
   }
 
   /* ---------- engagement board ---------- */
+  let shown = '';   // what each card was waiting for when the board was last drawn
   function home() {
+    shown = board.map(e => waits(e.mission)).join();
     document.body.dataset.brand = '';
     header();
     const card = e => {
-      const done = e.mission && firm.done[e.mission], can = open(e), m = missions[e.mission];
+      const done = e.mission && firm.done[e.mission], wait = waits(e.mission), can = !wait, first = board.find(x => x.mission === wait);
       const action = can ? `<a class="btn" href="#/m/${e.mission}">${done ? `Shipped ${'★'.repeat(done.stars)}. Play again` : 'Take the engagement'}</a>`
-        : m ? '<span class="soon">Ship the other Day ' + e.day + ' engagements to unlock</span>' : `<span class="soon">${e.extra ? 'Next to be built' : 'In the full build'}</span>`;
+        : `<span class="soon">${LOCK}<span>${first ? `Ship ${esc(first.company)} to open` : wait === 'day1' ? 'Ship all of Day 1 to open' : wait === 'time' ? `Opens ${when(account.pass.day2At)}, 9:00 am` : 'Opens at 9:00 am the day after you start Day 1'}</span></span>`;
       const key = e.mission || e.company.toLowerCase().replace(/[^a-z0-9]/g, '');
       return `<li class="eng ${can ? 'live' : ''} ${e.boss ? 'boss' : ''}" data-key="${key}" style="--co:${e.colour}">
-        <div class="eng-top"><span class="num">${String(e.n).padStart(2, '0')}</span><span class="co">${STUDIO.logos[key] ? STUDIO.logo(key, esc(e.company)) : esc(e.company)}</span>${e.boss ? `<span class="tag">${e.n === 10 ? 'Capstone' : 'Boss'}</span>` : ''}${e.extra ? '<span class="tag alt">Extra lab</span>' : ''}</div>
+        <div class="eng-top"><span class="num">${String(e.n).padStart(2, '0')}</span><span class="co">${STUDIO.logos[key] ? STUDIO.logo(key, esc(e.company)) : esc(e.company)}</span>${e.boss ? `<span class="tag">${e.n === 12 ? 'Capstone' : 'Boss'}</span>` : ''}</div>
         <h3>${esc(e.title)}</h3><p class="skill">${esc(e.skill)}</p><p class="play">${esc(e.play)}</p>${action}</li>`;
     };
     view.className = 'home';
@@ -56,8 +60,17 @@
         <p>Each engagement is a real kind of business problem. Build the fix on the lab bench, watch the client's app change on the phone, test it against their questions, and ship it inside their budget. You keep what you don't spend.</p>
         <ol class="loop">${[['Read the brief', 'What broke, and the targets the client will check.'], ['Work the bench', 'Set models, prompts, splitters, indexes and tools. The app updates live.'], ['Run the tests', 'Every test run costs money. Read why each answer failed.'], ['Ship and get paid', 'Hit the targets to ship. Then take the Python code to the lab.']]
           .map(([a, b], i) => `<li><i>${i + 1}</i><b>${a}</b><span>${b}</span></li>`).join('')}</ol></section>
-      ${[[1, 'Day 1: LLM foundations, vector search and RAG'], [2, 'Day 2: Advanced RAG, agents and deployment'], ['extra', 'Extra labs: web RAG and SQL RAG']].map(([d, h]) => `<section class="day"><h2>${h}</h2><ol class="engs">${board.filter(e => e.day === d).map(card).join('')}</ol></section>`).join('')}`;
+      ${[[1, 'Day 1: LLM foundations, vector search and RAG'], [2, 'Day 2: Advanced RAG, SQL, agents and deployment']].map(([d, h]) => `<section class="day"><h2>${h}</h2><ol class="engs">${board.filter(e => e.day === d).map(card).join('')}</ol></section>`).join('')}`;
   }
+
+  // While the board is on screen, notice when Day 2 opens or the mentor opens more.
+  const LOCK = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2"/></svg>';
+  const atBoard = () => firm && view.className === 'home' && document.visibilityState === 'visible' && !dialog.open;
+  const repaint = () => { if (!atBoard()) return; const y = scrollY, now = board.map(e => waits(e.mission)).join(); if (now !== shown) { home(); window.scrollTo(0, y); } };
+  account.onpass = repaint;
+  setInterval(repaint, 5000);
+  const ask = () => { if (atBoard() && board.some(e => waits(e.mission))) account.check(); };
+  setInterval(ask, 60000); document.addEventListener('visibilitychange', ask);
 
   /* ---------- mission lab ---------- */
   function mission(m) {
@@ -176,7 +189,7 @@
     STUDIO.door.leave();
     const [, page, id] = location.hash.split('/');
     const e = board.find(x => x.mission === id);
-    if (page === 'm' && missions[id] && e && open(e)) mission(missions[id]); else home();
+    if (page === 'm' && missions[id] && e && !waits(id)) mission(missions[id]); else home();
     window.scrollTo(0, 0);
   }
   addEventListener('hashchange', () => { route(); view.focus({ preventScroll: true }); });

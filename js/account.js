@@ -3,6 +3,7 @@
 (function (root) {
   const STUDIO = root.STUDIO = root.STUDIO || {};
   const empty = () => ({ balance: 0, done: {}, work: {} });
+  const PASS = 'aistudio.pass.', MENTOR = 'aistudio.mentor', MENTOR_WORK = 'aistudio.mentor.work';
   const USER = 'aistudio.user', COPY = 'aistudio.p.', LOCAL = 'aistudio.v1';
   const get = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
   const put = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -32,28 +33,52 @@
     return data ? { status: res.status, ...data } : { status: res.status, missing: true, error: 'The server did not answer. Try again in a minute.' };
   }
 
-  const me = { user: null, local: false, onstate: () => {}, onout: () => {} };
+  const me = { user: null, local: false, mentor: false, pass: { level: 0, day2At: 0, skew: 0 }, onstate: () => {}, onout: () => {}, onpass: () => {} };
   let timer = 0, sent = '', latest = null, busy = false;
+
+  // What is open, by the server's clock: changing this computer's clock opens nothing.
+  // It counts on from the server's last answer; only with no server since loading does it use this clock.
+  let mark = null;
+  me.now = () => (mark ? mark.server + performance.now() - mark.here : Date.now() + me.pass.skew);
+  function admit(pass) {
+    if (!pass || !me.user) return;
+    const was = me.pass; me.pass = { level: pass.level, day2At: pass.day2At, skew: pass.now - Date.now() }; mark = { server: pass.now, here: performance.now() };
+    put(PASS + me.user.username, me.pass);
+    if (was.level !== me.pass.level || was.day2At !== me.pass.day2At) me.onpass();
+  }
+  me.check = async () => { if (me.user) { const r = await call('progress'); if (r.user && me.user && r.user.username === me.user.username) admit(r.pass); } };
+  // The mentor looking around from the dashboard: every company is open and nothing is saved to an account.
+  async function mentor() {
+    try {
+      if (!sessionStorage.getItem(MENTOR)) return null;
+      const key = sessionStorage.getItem('aistudio.teacher') || '', r = await fetch('api/teacher?check=1', { cache: 'no-store', headers: { authorization: `Bearer ${encodeURIComponent(key)}` } });
+      if (!r.ok) { sessionStorage.removeItem(MENTOR); return null; }
+      me.mentor = true; me.pass = { level: 2, day2At: 0, skew: 0 };
+      return { ...empty(), ...JSON.parse(sessionStorage.getItem(MENTOR_WORK) || '{}') };
+    } catch { return null; }
+  }
 
   // Opens the saved progress: from the account, or from this browser if the network is down.
   me.start = async () => {
+    const look = await mentor(); if (look) return look;
     const r = await call('progress'), known = get(USER);
     if (r.user) return enter(r);
     if (r.status === 200) { put(USER, null); return null; }
     // a plain file server on your own computer has no accounts: play without one
-    if (r.missing && ['localhost', '127.0.0.1'].includes(location.hostname)) { me.local = true; return { ...empty(), ...get(LOCAL) }; }
-    if (known) { me.user = known; const c = get(COPY + known.username); me.onstate(false); latest = (c && c.firm) || empty(); again(); return latest; }
+    if (r.missing && ['localhost', '127.0.0.1'].includes(location.hostname)) { me.local = true; me.pass.level = 2; return { ...empty(), ...get(LOCAL) }; }
+    if (known) { me.user = known; me.pass = get(PASS + known.username) || me.pass; const c = get(COPY + known.username); me.onstate(false); latest = (c && c.firm) || empty(); again(); return latest; }
     me.problem = r.error;
     return null;
   };
   function enter(r) {
     const copy = get(COPY + r.user.username), firm = join(r.progress, copy);
-    me.user = r.user; put(USER, r.user); latest = firm; sent = copy && copy.unsent ? '' : JSON.stringify(firm);
+    me.user = r.user; put(USER, r.user); admit(r.pass); latest = firm; sent = copy && copy.unsent ? '' : JSON.stringify(firm);
     if (!sent) me.save(firm, true); else put(COPY + r.user.username, { firm, unsent: false });
     return firm;
   }
 
   me.save = (firm, now) => {
+    if (me.mentor) { try { sessionStorage.setItem(MENTOR_WORK, JSON.stringify(firm)); } catch {} return; }
     if (me.local) return put(LOCAL, firm);
     if (!me.user) return;
     latest = firm;
@@ -73,7 +98,7 @@
     const r = await call('progress', { username: name, progress: latest }, leaving);
     busy = false;
     if (!me.user || me.user.username !== name) return false;
-    if (r.ok) { sent = text; if (JSON.stringify(latest) === text) put(COPY + name, { firm: latest, unsent: false }); else again(); me.onstate(true); return true; }
+    if (r.ok) { admit(r.pass); sent = text; if (JSON.stringify(latest) === text) put(COPY + name, { firm: latest, unsent: false }); else again(); me.onstate(true); return true; }
     if (r.status === 401) { me.user = null; put(USER, null); me.onout('You were signed out. Sign in again: your work is safe in this browser.'); return false; }
     me.onstate(false); again();
     return false;
@@ -89,7 +114,7 @@
     if (!(await me.flush()) || !me.user) return false;
     const r = await call('signout', {});
     if (!r.ok) return false;
-    put(COPY + me.user.username, null); put(USER, null); me.user = null; latest = null; sent = '';
+    put(COPY + me.user.username, null); put(PASS + me.user.username, null); put(USER, null); me.pass = { level: 0, day2At: 0, skew: 0 }; me.user = null; latest = null; sent = '';
     return true;
   };
   STUDIO.account = me;

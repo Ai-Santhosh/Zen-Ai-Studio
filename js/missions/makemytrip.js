@@ -1,10 +1,10 @@
-/* Day 2, engagement 7: tool calling and the ReAct loop. Travellers, fares and hotels are made up
+/* Day 2, engagement 9: tool calling and the ReAct loop. Travellers, fares and hotels are made up
    for teaching; the company name is used for education only. */
 (function (root) {
   root.STUDIO = root.STUDIO || {};
   root.STUDIO.missions = root.STUDIO.missions || {};
   root.STUDIO.missions.makemytrip = {
-    id: 'makemytrip', kind: 'agent', day: 2, number: 7, company: 'MakeMyTrip', colour: '#e7252d',
+    id: 'makemytrip', kind: 'agent', day: 2, number: 9, company: 'MakeMyTrip', colour: '#e7252d',
     title: 'A trip planner that cannot book anything',
     skill: 'Tool calling, the ReAct loop, retries, timeouts and human confirmation',
     fee: 320000, runCost: 5000, adviceCost: 20000, leanBonus: 30000,

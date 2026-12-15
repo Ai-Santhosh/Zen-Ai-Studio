@@ -1,11 +1,11 @@
-/* Day 2, engagement 6: advanced RAG. The terms, figures and customers are made up for teaching;
+/* Day 2, engagement 7: advanced RAG. The terms, figures and customers are made up for teaching;
    the bank's name is used for education only. */
 (function (root) {
   const clause = (id, code, title, text) => ({ id, code, title, text: `Clause ${code} ${title}. ${text}` });
   root.STUDIO = root.STUDIO || {};
   root.STUDIO.missions = root.STUDIO.missions || {};
   root.STUDIO.missions.hdfcbank = {
-    id: 'hdfcbank', kind: 'hybrid', day: 2, number: 6, company: 'HDFC Bank', colour: '#004c8f',
+    id: 'hdfcbank', kind: 'hybrid', day: 2, number: 7, company: 'HDFC Bank', colour: '#004c8f',
     title: 'Answers that miss the exact clause',
     skill: 'Advanced RAG: hybrid BM25 + vector search, reranking, query rewriting, chat memory',
     fee: 300000, runCost: 5000, adviceCost: 20000, leanBonus: 30000,

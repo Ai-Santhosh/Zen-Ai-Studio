@@ -12,13 +12,28 @@ async function guard(request, env) {
 export async function onRequestGet({ request, env }) {
   const stop = await guard(request, env);
   if (stop) return stop;
+  // the mentor is opening the companies to look around: only the key matters
+  if (new URL(request.url).searchParams.has('check')) return json({ ok: true });
+  const passes = new Map((await env.DB.prepare('SELECT * FROM pass').all()).results.map(r => [r.username, r]));
   const { results } = await env.DB.prepare('SELECT username, name, progress, created, updated FROM users ORDER BY name').all();
   const students = results.map(({ progress, ...u }) => {
     const p = JSON.parse(progress);
     for (const w of Object.values(p.work)) delete w.cfg;   // the dashboard does not need their settings
-    return { ...u, ...p };
+    const own = passes.get(u.username) || { started: 0, level: 0 };
+    return { ...u, ...p, level: own.level, day2At: globalThis.STUDIO.gates.day2At(own.started) };
   });
-  return json({ now: Date.now(), students });
+  return json({ now: Date.now(), level: passes.has('*') ? passes.get('*').level : 0, students });
+}
+// Opens more for one student, or for the whole class with the username '*'.
+// 0: one by one, Day 2 at 9 am the next day. 1: Day 2 open now. 2: every company open.
+export async function onRequestPut({ request, env }) {
+  const stop = await guard(request, env);
+  if (stop) return stop;
+  const b = await read(request), username = String((b && b.username) || ''), level = b && b.level;
+  if (![0, 1, 2].includes(level) || (username !== '*' && !USERNAME.test(username))) return json({ error: 'Wrong username or choice.' }, 400);
+  if (username !== '*' && !(await env.DB.prepare('SELECT username FROM users WHERE username = ?1').bind(username).first())) return json({ error: 'No such student.' }, 404);
+  await env.DB.prepare('INSERT INTO pass (username, level) VALUES (?1, ?2) ON CONFLICT(username) DO UPDATE SET level = ?2').bind(username, level).run();
+  return json({ ok: true });
 }
 // A new password for a student who forgot theirs. It also signs them out everywhere.
 export async function onRequestPost({ request, env }) {
@@ -39,6 +54,7 @@ export async function onRequestDelete({ request, env }) {
   const username = new URL(request.url).searchParams.get('username') || '';
   if (!USERNAME.test(username)) return json({ error: 'Wrong username.' }, 400);
   await env.DB.prepare('DELETE FROM sessions WHERE username = ?1').bind(username).run();
+  await env.DB.prepare('DELETE FROM pass WHERE username = ?1').bind(username).run();
   await env.DB.prepare('DELETE FROM users WHERE username = ?1').bind(username).run();
   return json({ ok: true });
 }

@@ -1,10 +1,10 @@
-/* Day 2 capstone, engagement 10: deploy and survive launch day. Traffic, prices, quality scores
+/* Day 2 capstone, engagement 12: deploy and survive launch day. Traffic, prices, quality scores
    and model speeds are made-up figures for teaching; the company name is used for education only. */
 (function (root) {
   root.STUDIO = root.STUDIO || {};
   root.STUDIO.missions = root.STUDIO.missions || {};
   root.STUDIO.missions.tata1mg = {
-    id: 'tata1mg', kind: 'deploy', day: 2, number: 10, company: 'Tata 1mg', colour: '#ff6f61',
+    id: 'tata1mg', kind: 'deploy', day: 2, number: 12, company: 'Tata 1mg', colour: '#ff6f61',
     title: 'Capstone: ship the research assistant',
     skill: 'Capstone: model choice, FastAPI serving, caching, streaming, rate limits, launch-day load',
     fee: 500000, runCost: 6000, adviceCost: 25000, leanBonus: 50000, sharpRuns: 5,

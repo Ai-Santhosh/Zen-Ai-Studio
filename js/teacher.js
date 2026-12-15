@@ -3,8 +3,10 @@
   const { board, ranks, ui, accountTools } = STUDIO, { $, $$, esc, rupees } = ui;
   const view = $('#t'), dialog = $('#dialog'), KEY = 'aistudio.teacher';
   const STUCK = 8, ACTIVE = 10 * 60e3, EVERY = 15000;
+  const LEVELS = [['One by one', 'Each company opens when the one before it is shipped. Day 2 opens at 9:00 am the day after a student starts, once Day 1 is shipped.'], ['Day 2 open now', 'Students can start Day 2 today, even with Day 1 unfinished. Companies still open one by one.'], ['All 12 open', 'Students can open any company, in any order.']];
+  const clock = t => new Date(t).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
   let key = '', data = null, find = '', sort = 'done', timer = 0, asking = 0;
-  try { key = sessionStorage.getItem(KEY) || ''; } catch {}
+  try { key = sessionStorage.getItem(KEY) || ''; sessionStorage.removeItem('aistudio.mentor'); } catch {}
 
   async function call(method = 'GET', query = '', body) {
     try {
@@ -53,6 +55,8 @@
     view.className = 't-page';
     view.innerHTML = `<h1>Class progress</h1><p class="t-sub" role="status"><span id="t-live"></span> <span id="t-note" class="bad"></span></p>
       <dl class="t-tiles" id="tiles"></dl>
+      <section class="t-panel"><div class="t-head"><h2>What students can open</h2><button type="button" class="btn ghost small" id="look">Open all 12 companies myself</button></div>
+        <div class="t-levels" role="group" aria-label="What the whole class can open">${LEVELS.map(([a], i) => `<button type="button" data-level="${i}">${a}</button>`).join('')}</div><p class="hint" id="level-note" role="status"></p></section>
       <section class="t-panel"><div class="t-head"><h2>Where the class is</h2><ul class="t-key"><li class="done">Shipped</li><li class="work">Working on it</li><li class="none">Not started</li></ul></div><ol class="t-bars" id="bars"></ol></section>
       <section class="t-panel"><div class="t-head"><h2>Students</h2><div class="t-tools"><label class="t-find"><span>Find</span><input id="find" type="search" placeholder="Name or username"></label>
         <label class="t-find"><span>Sort by</span><select id="sort"><option value="done">Most shipped</option><option value="help">May need help</option><option value="name">Name</option><option value="seen">Last active</option></select></label>
@@ -62,9 +66,19 @@
     $('#find').oninput = ev => { find = ev.target.value.trim().toLowerCase(); paint(); };
     $('#sort').value = sort; $('#sort').onchange = ev => { sort = ev.target.value; paint(); };
     $('#csv').onclick = csv;
+    $('#look').onclick = () => { try { sessionStorage.setItem('aistudio.mentor', '1'); } catch {} location.href = './'; };
+    $$('[data-level]').forEach(b => { b.onclick = async () => {
+      const level = +b.dataset.level; $$('[data-level]').forEach(x => { x.disabled = true; });
+      const r = await call('PUT', '', { username: '*', level });
+      $$('[data-level]').forEach(x => { x.disabled = false; });
+      if (r.ok) { data.level = level; levels(); load(); } else $('#level-note').textContent = r.error;
+    }; });
   }
 
+  function levels() { $$('[data-level]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.level === data.level)); $('#level-note').textContent = `For the whole class. ${LEVELS[data.level][1]}`; }
+
   function paint() {
+    levels();
     const all = data.students, n = all.length, done = all.reduce((t, s) => t + shipped(s), 0), help = all.filter(s => stuck(s).length).length, live = all.filter(s => data.now - s.updated < ACTIVE).length;
     $('#t-live').textContent = `Updates every ${EVERY / 1000} seconds. Last update ${new Date(data.now).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}.`;
     $('#tiles').innerHTML = [['Students', n], ['Active in the last 10 minutes', live], ['Engagements shipped', `${done}<small> of ${n * board.length}</small>`], ['May need help', help]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
@@ -87,9 +101,16 @@
     if (!s) return;
     dialog.innerHTML = `<div class="debrief t-one"><h2>${esc(s.name)}</h2><p class="hint">${esc(s.username)}. ${rank(s)}, ${rupees(s.balance)} earned. Joined ${new Date(s.created).toLocaleDateString()}, last active ${ago(s.updated).toLowerCase()}.</p>
       <ul>${board.map(e => { const x = state(s, e.mission); return `<li><b>${esc(e.company)}</b><span class="${x.is}">${x.long}</span></li>`; }).join('')}</ul>
-      <p id="one-note" role="status"></p>
+      <label class="t-find">This student can open <select id="one-level">${LEVELS.map(([a], i) => `<option value="${i}" ${i === s.level ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
+      <p class="hint" id="one-when"></p><p id="one-note" role="status"></p>
       <div class="actions"><button type="button" class="btn" id="one-close">Close</button><button type="button" class="btn ghost small" id="one-reset">Reset password</button><button type="button" class="btn ghost small bad" id="one-gone">Remove student</button></div></div>`;
     const note = $('#one-note');
+    const when = () => { $('#one-when').textContent = data.level > s.level ? `The whole class is set to "${LEVELS[data.level][0]}", so this student has that too.` : s.level ? LEVELS[s.level][1] : s.day2At ? `${data.now < s.day2At ? 'Day 2 opens' : 'Day 2 has been available since'} ${clock(s.day2At)}, once Day 1 is shipped.` : 'Not started yet. Day 2 opens at 9:00 am the day after they start.'; };
+    when();
+    $('#one-level').onchange = async ev => {
+      const level = +ev.target.value, r = await call('PUT', '', { username, level });
+      if (r.ok) { s.level = level; note.textContent = 'Saved. They see it within a minute.'; when(); load(); } else { ev.target.value = s.level; note.textContent = r.error; }
+    };
     // both ask once more on the button itself before doing anything
     const twice = (btn, ask, act) => { let sure = false; btn.onclick = async () => { if (!sure) { sure = true; btn.textContent = ask; return; } btn.disabled = true; await act(); }; };
     $('#one-close').onclick = () => dialog.close();

@@ -107,7 +107,21 @@ BM25, fusion, recall, the agent loop, graph routing, keyword guards, PII redacti
 
 App name: Zen-Ai-Studio. People in the missions have first names only, no family or caste names. Mentor: Nehlath Harmain. HCL GUVI logo: assets/hcl-guvi.png, copied from Zen-Labs.
 
-Home screen (branch regular-html): the regular HTML page. A short introduction, the four steps of an engagement, then one card for each company under Day 1, Day 2 and Extra labs. Light cream theme with GUVI green to HCL blue. The 3D campus version is on the master branch (commit e6c07e4). The Model Lab was removed at the owner's request (it is still in git commit 2fae20f). When css or js changes, raise the `?v=` number in index.html.
+Home screen (branch regular-html): the regular HTML page. A short introduction, the four steps of an engagement, then one card for each company, six under Day 1 and six under Day 2. Light cream theme with GUVI green to HCL blue. The 3D campus version is on the master branch (commit e6c07e4). The Model Lab was removed at the owner's request (it is still in git commit 2fae20f). When css or js changes, raise the `?v=` number in index.html.
 
 Next: polish and hosting.
 Tests: `node tests/engine.test.mjs` and `node tests/kinds.test.mjs`.
+
+## What students can open
+
+The rules are in `js/gates.js`, used by both the page and the server. Order and days come from `js/board.js`: Day 1 is Swiggy, Flipkart, Myntra, ACKO, Moneycontrol, Zerodha; Day 2 is HDFC Bank, Meesho, MakeMyTrip, Razorpay, Paytm, Tata 1mg.
+
+- Each company opens when the one before it is shipped.
+- Day 2 opens at 9:00 am Indian time on the day after the student's first test run, once all of Day 1 is shipped. The server's clock decides, and the server does not save work on a company that is not open.
+- The mentor can choose "One by one", "Day 2 open now" or "All 12 open" on `/teacher`, for the class or for one student. Students see it within a minute.
+- "Open all 12 companies myself" on `/teacher` lets the mentor play everything without an account.
+- A company already shipped or with a test run stays open if the mentor closes again.
+
+## Logo and sign-in page
+
+The logo is a folded Z in `assets/zen-logo.svg` (header, browser tab). The sign-in page (`js/door.js`, `css/signin.css`) draws the same Z in the centre of stacked diamonds. On hover the layers turn around it; with "Reduce motion" on, the turned layers fade in instead. It shows nothing from inside the app, at the owner's request.

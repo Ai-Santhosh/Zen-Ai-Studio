@@ -1,4 +1,4 @@
-/* Extra lab: web RAG. Pages, figures, companies and the forum are made up for teaching;
+/* Day 1, engagement 5: web RAG. Pages, figures, companies and the forum are made up for teaching;
    real company and site names are used for education only. */
 (function (root) {
   // A page the search can return. age in hours. js: the text only appears after JavaScript runs.
@@ -7,7 +7,7 @@
   root.STUDIO = root.STUDIO || {};
   root.STUDIO.missions = root.STUDIO.missions || {};
   root.STUDIO.missions.moneycontrol = {
-    id: 'moneycontrol', kind: 'web', day: 'extra', number: 11, company: 'Moneycontrol', colour: '#0a6e3c',
+    id: 'moneycontrol', kind: 'web', day: 1, number: 5, company: 'Moneycontrol', colour: '#0a6e3c',
     title: 'Answer from today\'s news, not last year\'s',
     skill: 'Web RAG: search, fetch, clean, freshness and citations',
     fee: 200000, runCost: 4000, adviceCost: 15000, leanBonus: 25000,

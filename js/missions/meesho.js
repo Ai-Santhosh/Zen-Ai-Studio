@@ -1,4 +1,4 @@
-/* Extra lab: SQL RAG (text-to-SQL). The seller, orders and figures are made up for teaching;
+/* Day 2, engagement 8: SQL RAG (text-to-SQL). The seller, orders and figures are made up for teaching;
    the company name is used for education only. */
 (function (root) {
   // A small, fixed dataset: one seller's orders. Today is 12 December 2026 in this story.
@@ -24,7 +24,7 @@
   root.STUDIO = root.STUDIO || {};
   root.STUDIO.missions = root.STUDIO.missions || {};
   root.STUDIO.missions.meesho = {
-    id: 'meesho', kind: 'sql', day: 'extra', number: 12, company: 'Meesho', colour: '#9f2089',
+    id: 'meesho', kind: 'sql', day: 2, number: 8, company: 'Meesho', colour: '#9f2089',
     title: 'Sellers ask questions about their own sales',
     skill: 'SQL RAG: schema in the prompt, SQL dialects, safe read-only access',
     fee: 200000, runCost: 4000, adviceCost: 15000, leanBonus: 25000,

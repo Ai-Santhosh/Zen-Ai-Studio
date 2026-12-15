@@ -1,10 +1,10 @@
-/* Day 2, engagement 8: multi-agent systems with LangGraph. Merchants, customers and amounts are
+/* Day 2, engagement 10: multi-agent systems with LangGraph. Merchants, customers and amounts are
    made up for teaching; the company name is used for education only. */
 (function (root) {
   root.STUDIO = root.STUDIO || {};
   root.STUDIO.missions = root.STUDIO.missions || {};
   root.STUDIO.missions.razorpay = {
-    id: 'razorpay', kind: 'graph', day: 2, number: 8, company: 'Razorpay', colour: '#0c2451',
+    id: 'razorpay', kind: 'graph', day: 2, number: 10, company: 'Razorpay', colour: '#0c2451',
     title: 'Refund disputes handled by one tired bot',
     skill: 'Multi-agent systems with LangGraph: supervisor, workers, shared state, human approval',
     fee: 340000, runCost: 5000, adviceCost: 20000, leanBonus: 30000,

@@ -44,6 +44,32 @@ ok((await go(teacher, 'Post', { username: 'ravi', key: A }, { auth: TK })).ok &&
 ok((await go(teacher, 'Post', { username: 'asha', key: B })).status === 401 && (await go(teacher, 'Delete', null, { q: '?username=asha' })).status === 401, 'reset and remove need the key');
 await go(teacher, 'Delete', null, { auth: TK, q: '?username=asha' }); ok((await go(progress, 'Get', null, { cookie: asha })).user === null && (await go(teacher, 'Get', null, { auth: TK })).students.length === 1, 'removed for good');
 
+// what is open: one by one, Day 2 at 9:00 am in India the next day, and what the mentor opens
+{
+  const { gates, board } = STUDIO, D1 = board.filter(e => e.day === 1).map(e => e.mission), D2 = board.filter(e => e.day === 2).map(e => e.mission), IST = t => Date.parse(`${t}+05:30`), real = Date.now;
+  ok(D1.length === 6 && D2.length === 6 && [...D1, ...D2].sort().join() === [...MISSIONS].sort().join(), '6 companies on each day');
+  ok(gates.day2At(IST('2026-12-16T10:00')) === IST('2026-12-17T09:00') && gates.day2At(IST('2026-12-16T00:05')) === IST('2026-12-17T09:00') && gates.day2At(IST('2026-12-16T23:55')) === IST('2026-12-17T09:00') && gates.day2At(0) === 0, '9 am the next day, at any hour');
+  let now = IST('2026-12-16T10:00'); Date.now = () => now;
+  const s = await go(signup, 'Post', { name: 'Gita', username: 'gita', key: A }), g = jar(s), d = { stars: 3, pay: 100, runs: 1 }, all = ids => Object.fromEntries(ids.map(i => [i, d]));
+  const send = async (done, work = {}) => { const r = await go(progress, 'Post', { username: 'gita', progress: { done, work } }, { cookie: g }), x = await go(progress, 'Get', null, { cookie: g }); return { pass: r.pass, done: Object.keys(x.progress.done), work: Object.keys(x.progress.work) }; };
+  const put = (username, level, auth = TK) => go(teacher, 'Put', { username, level }, { auth });
+  ok(s.pass.level === 0 && s.pass.day2At === 0, 'a new student starts with the rules');
+  let x = await send({}, { swiggy: { cfg: {}, runs: 0 } }); ok(x.pass.day2At === 0, 'only looking does not start the clock');
+  x = await send({}, { swiggy: { cfg: {}, runs: 1 }, flipkart: { cfg: {}, runs: 3 } }); ok(x.pass.day2At === IST('2026-12-17T09:00') && x.work.join() === 'swiggy', 'the first test run starts Day 1, and a locked company is not saved');
+  ok(!(await send(all(['flipkart']))).done.length, 'cannot skip a company'); ok((await send(all(['swiggy', 'myntra']))).done.join() === 'swiggy', 'only the next one counts');
+  ok((await send(all([...D1, ...D2]))).done.length === 6, 'finishing Day 1 does not open Day 2 the same day');
+  now = IST('2026-12-17T08:59:59'); ok((await send(all([D2[0]]))).done.length === 6, 'still closed at 8:59:59');
+  now = IST('2026-12-17T09:00'); ok((await send(all([D2[0]]))).done.length === 7, 'open at 9:00'); ok((await send(all([D2[2]]))).done.length === 7, 'Day 2 is one by one too');
+  const t = await go(signup, 'Post', { name: 'Hari', username: 'hari', key: A }), h = jar(t), try2 = async id => { await go(progress, 'Post', { username: 'hari', progress: { done: all([id]), work: {} } }, { cookie: h }); return Object.keys((await go(progress, 'Get', null, { cookie: h })).progress.done).includes(id); };
+  ok((await put('hari', 2, 'wrong')).status === 401 && (await put('hari', 5)).status === 400 && (await put('nobody1', 1)).status === 404, 'only the mentor can open more');
+  ok(!(await try2(D2[0])), 'Day 2 closed for Hari'); await put('hari', 1); ok(await try2(D2[0]) && !(await try2(D2[3])), 'the mentor opens Day 2 for one student');
+  await put('*', 2); ok(await try2(D2[3]), 'the mentor opens everything for the class'); await put('*', 0); await put('hari', 0);
+  ok(await try2(D2[3]) && !(await try2(D2[5])), 'closing again keeps what is shipped');
+  const c = await go(teacher, 'Get', null, { auth: TK }), G = c.students.find(u => u.username === 'gita'); ok(c.level === 0 && G.day2At === IST('2026-12-17T09:00') && G.level === 0, 'the dashboard shows what is open');
+  ok((await go(teacher, 'Get', null, { auth: TK, q: '?check=1' })).ok && (await go(teacher, 'Get', null, { auth: 'nope', q: '?check=1' })).status === 401, 'mentor view needs the key');
+  Date.now = real;
+}
+
 const j = join({ done: { swiggy: { stars: 1, pay: 5 } }, work: {} }, { unsent: true, firm: { done: { swiggy: { stars: 3, pay: 9 }, acko: { stars: 2, pay: 10 } }, work: {} } });
 ok(j.balance === 15 && j.done.swiggy.stars === 3, 'work done offline joins the account'); ok(join({ done: {}, work: {} }, { unsent: false, firm: { done: { acko: { stars: 1, pay: 1 } } } }).balance === 0, 'an old copy does not come back');
 console.log(`${n - bad} of ${n} checks passed`); process.exit(bad ? 1 : 0);

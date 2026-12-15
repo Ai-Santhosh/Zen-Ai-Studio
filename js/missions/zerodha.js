@@ -52,7 +52,7 @@ This decides who receives your shares and money if something happens to you. You
   root.STUDIO = root.STUDIO || {};
   root.STUDIO.missions = root.STUDIO.missions || {};
   root.STUDIO.missions.zerodha = {
-    id: 'zerodha', kind: 'rag', day: 1, number: 5, boss: true, company: 'Zerodha', colour: '#387ed1',
+    id: 'zerodha', kind: 'rag', day: 1, number: 6, boss: true, company: 'Zerodha', colour: '#387ed1',
     title: 'A support bot for 1.5 crore investors',
     skill: 'Boss: loaders, document formats, section titles and a tight budget',
     file: 'zerodha_help_centre',

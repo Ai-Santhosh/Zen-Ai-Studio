@@ -1,5 +1,5 @@
 /* Signs a student in. Ten wrong passwords in a row pause that username for 5 minutes. */
-import { json, ready, read, lock, same, begin, USERNAME, KEY } from '../../lib/store.js';
+import { json, ready, read, lock, same, begin, passOf, USERNAME, KEY } from '../../lib/store.js';
 const TRIES = 10, PAUSE = 5 * 60e3;
 
 export async function onRequestPost({ request, env }) {
@@ -17,5 +17,5 @@ export async function onRequestPost({ request, env }) {
     return wrong();
   }
   if (u.fails || u.locked) await env.DB.prepare('UPDATE users SET fails = 0, locked = 0 WHERE username = ?1').bind(username).run();
-  return json({ user: { username, name: u.name }, progress: JSON.parse(u.progress) }, 200, await begin(request, env.DB, username));
+  return json({ user: { username, name: u.name }, progress: JSON.parse(u.progress), pass: await passOf(env.DB, username) }, 200, await begin(request, env.DB, username));
 }

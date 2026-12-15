@@ -1,10 +1,10 @@
-/* Day 2, engagement 9: MCP, guardrails, tracing and evaluation. Customers, numbers and attacks
+/* Day 2, engagement 11: MCP, guardrails, tracing and evaluation. Customers, numbers and attacks
    are made up for teaching; the company name is used for education only. */
 (function (root) {
   root.STUDIO = root.STUDIO || {};
   root.STUDIO.missions = root.STUDIO.missions || {};
   root.STUDIO.missions.paytm = {
-    id: 'paytm', kind: 'guard', day: 2, number: 9, company: 'Paytm', colour: '#00baf2',
+    id: 'paytm', kind: 'guard', day: 2, number: 11, company: 'Paytm', colour: '#00baf2',
     title: 'The agent that leaked a customer\'s data',
     skill: 'MCP servers with least access, prompt-injection guardrails, tracing and LLM-as-a-judge',
     fee: 360000, runCost: 5000, adviceCost: 20000, leanBonus: 30000,
