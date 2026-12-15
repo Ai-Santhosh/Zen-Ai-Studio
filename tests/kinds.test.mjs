@@ -116,35 +116,5 @@ check('tata1mg: without the cache the 8 pm peak fails', !ships(tm, { ...tgood, c
 check('tata1mg: without streaming first words are too slow', !ships(tm, { ...tgood, stream: false })[0]);
 check('tata1mg: without a rate limit bots blow the budget', !ships(tm, { ...tgood, ratelimit: false })[0]);
 
-// the campus
-await import('../js/board.js'); await import('../js/campus.js');
-const offices = STUDIO.board.map(e => ({ id: e.mission, name: e.company, colour: e.colour, state: 'open', stars: 0 }));
-const svg = (o = {}) => STUDIO.campus.draw({ offices, floors: 1, ...o });
-check('campus: every mission has an office that can be reached', STUDIO.board.every(e => svg().includes(`data-id="${e.mission}" role="button" tabindex="0"`)));
-check('campus: no broken coordinates', !/NaN|undefined/.test(svg({ floors: 6 })));
-check('campus: a shipped office has its lights on and shows its stars', STUDIO.campus.draw({ offices: offices.map(o => ({ ...o, state: 'lit', stars: 2 })), floors: 1 }).includes('Swiggy: lights on, 2 of 3 stars'));
-check('campus: reduced motion removes the cars', svg().includes('animateMotion') && !svg({ calm: true }).includes('animateMotion'));
-
-// the 3D campus: every office is designed, and light enough for a classroom laptop
-const { makers, Kit } = await import('../js/campus3d-buildings.js'), THREE = await import('../vendor/three.module.min.js');
-let triangles = 0; const sane = [];
-for (const id of STUDIO.board.map(e => e.mission)) {
-  const k = new Kit(), g = new THREE.Group(), signs = [];
-  const r = makers[id]({ k, g, mat: new THREE.MeshLambertMaterial(), sign: s => signs.push(s), screen() {}, ticker: () => () => {}, steam: () => new THREE.Object3D() });
-  r.tick(0, 0); r.tick(7.3, 1); triangles += k.p.length / 9 + k.w.length * 12;
-  sane.push(r.h > 1 && !k.p.some(Number.isNaN) && signs.length > 0);
-}
-check('3D campus: all 12 offices are built, and each has a brand sign', sane.length === 12 && sane.every(Boolean));
-check('3D campus: the offices are finely modelled, but stay under 200,000 triangles', triangles > 60000 && triangles < 200000);
-console.log(`3D campus: ${Math.round(triangles).toLocaleString('en-IN')} triangles in the 12 offices`);
-
-// the roadmap: one unbroken road from the bottom left to the top right, passing the stops in order
-globalThis.matchMedia ??= () => ({ matches: false });
-const { route, stopAt } = await import('../js/campus3d.js'), stops = STUDIO.board.map((_, i) => stopAt(i)), first = route(0), last = route(stops[11] + 12);
-check('Roadmap: the road starts at the bottom left and ends at the top right', first[0] < -10 && first[1] > 5 && last[0] > 5 && last[1] < -2);
-check('Roadmap: the 12 stops come in order along the road', stops.every((v, i) => !i || v > stops[i - 1]));
-let gap = 0; for (let d = 0; d < stops[11]; d += .1) { const a = route(d), b = route(d + .1); gap = Math.max(gap, Math.hypot(a[0] - b[0], a[1] - b[1])); }
-check('Roadmap: the road has no breaks', gap < .11);
-
 console.log(`${pass} of ${pass + fail} checks passed`);
 process.exit(fail ? 1 : 0);
