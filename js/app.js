@@ -32,37 +32,10 @@
   }
 
   /* ---------- sign up and sign in ---------- */
-  function door(tab = 'in', note = '') {
+  function door(note) {
     document.body.dataset.brand = '';
     header();
-    const up = tab === 'up';
-    document.body.classList.add('at-door');
-    view.className = 'door';
-    const tabs = `<div class="door-tabs ${up ? 'up' : ''}"><button type="button" data-tab="in" aria-pressed="${!up}">Sign in</button><button type="button" data-tab="up" aria-pressed="${up}">Sign up</button></div>`;
-    // changing between sign in and sign up keeps the demo on the left running
-    if (!$('#demo')) view.innerHTML = `<section class="door-stage"><p class="door-name"><span class="mark" aria-hidden="true"></span>Zen-Ai-Studio</p><h1>Fix the AI that fails real customers.</h1>${STUDIO.door.html}</section><section class="door-side"><div class="door-card" id="door-card"></div></section>`;
-    $('#door-card').innerHTML = `<img class="door-logo" src="assets/hcl-guvi.png" alt="HCL GUVI"><h2>${up ? 'Start your consultancy' : 'Welcome back'}</h2><p class="door-sub">${up ? 'Twelve companies are waiting for your help.' : 'Your studio is just as you left it.'}</p>${tabs}
-        <form id="door">${up ? '<label>Your name<input name="name" autocomplete="name" maxlength="40" required minlength="2"></label>' : ''}
-          <label>Username<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" required ${up ? 'aria-describedby="user-hint"' : ''}></label>
-          ${up ? '<p class="hint" id="user-hint">3 to 24 letters, numbers, dots or dashes.</p>' : ''}
-          <label for="door-pass">Password</label><div class="door-pass"><input id="door-pass" name="password" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" required ${up ? 'minlength="8" aria-describedby="pass-hint"' : ''}><button type="button" id="door-see" aria-pressed="false">Show</button></div>
-          ${up ? '<p class="hint" id="pass-hint">8 characters or more. Use one you do not use anywhere else.</p>' : ''}
-          <p class="door-note" id="door-note" role="alert">${esc(note)}</p>
-          <button class="btn" type="submit">${up ? 'Create my account' : 'Sign in'}</button></form>
-        <p class="hint">${up ? 'Your mentor can see your name, username and progress.' : 'Forgot your password? Ask your mentor to reset it.'}</p>`;
-    if (!view.dataset.demo) { view.dataset.demo = '1'; STUDIO.door.start(); }
-    $('#door-see').onclick = () => { const i = $('#door-pass'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('#door-see').textContent = show ? 'Hide' : 'Show'; $('#door-see').setAttribute('aria-pressed', show); };
-    $$('[data-tab]').forEach(b => { b.onclick = () => { door(b.dataset.tab); $('#door input').focus(); }; });
-    $('#door').onsubmit = async ev => {
-      ev.preventDefault();
-      const f = ev.target, btn = $('button[type=submit]', f), say = t => { $('#door-note').textContent = t; };
-      const username = f.username.value.trim().toLowerCase(), password = f.password.value;
-      if (up && !/^[a-z0-9][a-z0-9._-]{2,23}$/.test(username)) return say('A username is 3 to 24 letters, numbers, dots or dashes.');
-      say(''); btn.disabled = true; btn.textContent = up ? 'Creating your account…' : 'Signing in…';
-      const r = up ? await account.signUp(f.name.value.trim(), username, password) : await account.signIn(username, password);
-      if (r.firm) { firm = r.firm; route(); view.focus({ preventScroll: true }); return; }
-      say(r.error); btn.disabled = false; btn.textContent = up ? 'Create my account' : 'Sign in';
-    };
+    STUDIO.door.show(view, false, note, f => { firm = f; route(); view.focus({ preventScroll: true }); });
   }
 
   /* ---------- engagement board ---------- */
@@ -199,8 +172,8 @@
   /* ---------- routes ---------- */
   function route() {
     if (dialog.open) { dialog.onclose = null; dialog.close(); }
-    if (!firm) return door('in', account.problem || '');
-    document.body.classList.remove('at-door'); delete view.dataset.demo;
+    if (!firm) return door(account.problem && { text: account.problem, bad: true });
+    STUDIO.door.leave();
     const [, page, id] = location.hash.split('/');
     const e = board.find(x => x.mission === id);
     if (page === 'm' && missions[id] && e && open(e)) mission(missions[id]); else home();
@@ -211,6 +184,6 @@
 
   // a small note while progress cannot reach the server; it keeps trying by itself
   account.onstate = ok => { $('#sync').hidden = ok; };
-  account.onout = note => { firm = null; door('in', note); };
+  account.onout = note => { firm = null; door({ text: note }); };
   account.start().then(f => { firm = f; route(); });
 })();
